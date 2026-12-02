@@ -1,0 +1,27 @@
+﻿효과음 출처 (모두 CC0 1.0 퍼블릭 도메인 - 크레딧 의무 없음)
+받은 날짜: 2026-11-29
+
+[Kenney 오디오 팩] 작가: Kenney (www.kenney.nl) / 라이선스: CC0 (각 폴더 License.txt)
+- rpg-audio/         https://kenney.nl/assets/rpg-audio
+- interface-sounds/  https://kenney.nl/assets/interface-sounds
+- impact-sounds/     https://kenney.nl/assets/impact-sounds
+- ui-audio/          https://kenney.nl/assets/ui-audio
+
+[OpenGameArt.org] 각 페이지에서 라이선스가 CC0인 것을 확인함
+- oga/boiling-water-loops/   (a) 끓는 소리 - 솥에서 호박 끓이는 루프
+    https://opengameart.org/content/boiling-water-loops   작가: TinyWorlds   CC0
+- oga/bubble-sound-effects/  (a) 보글보글 거품 (단발 3, 루프 2)
+    https://opengameart.org/content/bubble-sound-effects  작가: BMacZero     CC0
+- oga/bell-dings/            (b) 짧은 종소리 4종
+    https://opengameart.org/content/bell-dingschimes      작가: PWL          CC0
+- oga/pleasing-bell/         (b) 종소리
+    https://opengameart.org/content/pleasing-bell-sound-effect  작가: Spring Spring  CC0
+- oga/tinysized-fantasy/     (c) water-pour-01, water-vial-fill-01, 병·바이알 마개 소리
+                             (d) wood-bowl-spoon-01~04 (나무 그릇을 숟가락으로 긁는 소리 - 막자사발 대용)
+    https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx  작가: Vehicle (Jan Schupke)  CC0 (readme.txt)
+- oga/stone-grind/           (d) 돌/나무 갈리는 소리 (짧음)
+    https://opengameart.org/content/stonerockorwoodmovednotick  작가: omegagreg  CC0
+- oga/scrapes/               (d) 시멘트 블록에 긁는 소리 8종
+    https://opengameart.org/content/scrapes               작가: AntumDeluge  CC0 (LICENSE.txt)
+
+받지 않은 것: point-bell (OGA-BY 3.0 겸용이라 제외).

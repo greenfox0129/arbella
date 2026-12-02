@@ -1,0 +1,41 @@
+# Godot
+.godot/
+/android/
+*.tmp
+*.translation
+
+# 내보내기 결과물 (실행파일은 GitHub Release에만)
+/build/
+*.exe
+*.pck
+*.zip
+*.tpz
+
+# 비밀·개인 파일
+export_credentials.cfg
+*.keystore
+*.pfx
+.env*
+/saves/
+.claude/
+CLAUDE.md
+
+# 게임에 쓰지 않는 소리 후보
+/_bgm_download/
+/_sfx_download/
+
+# 작업용 기획 문서와 자료 (PC에만 보관)
+/대화록.md
+/메인스토리_초안.md
+/세계관_설정.md
+/에피소드_설계.md
+/캐릭터_그림용_정리.md
+/캐릭터_설정.md
+/리뷰/
+/설정자료/
+/도구/
+/asset/characters/character[1-4].png*
+
+# 운영체제
+Thumbs.db
+.DS_Store

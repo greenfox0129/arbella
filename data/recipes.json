@@ -1,0 +1,869 @@
+{
+ "failed_potion": "murky",
+ "ingredients": {
+  "moonherb": {
+   "name": "달빛풀",
+   "color": "#9fd8c9"
+  },
+  "spring": {
+   "name": "맑은 샘물",
+   "color": "#8ab6e8"
+  },
+  "salamander": {
+   "name": "불도마뱀 비늘",
+   "color": "#e0794f",
+   "price": 40
+  },
+  "frostcap": {
+   "name": "서리버섯",
+   "color": "#c9d4f2"
+  },
+  "ashroot": {
+   "name": "잿빛 뿌리",
+   "color": "#8c7f73"
+  },
+  "willowbark": {
+   "name": "버드나무 껍질",
+   "color": "#a08060",
+   "price": 30
+  },
+  "eyebright": {
+   "name": "눈밝이풀",
+   "color": "#cde89a",
+   "price": 30
+  },
+  "dawnbloom": {
+   "name": "새벽꽃",
+   "color": "#f5d27a",
+   "price": 35
+  },
+  "lionmane": {
+   "name": "사자갈기풀",
+   "color": "#d9a441",
+   "price": 30
+  },
+  "honey": {
+   "name": "꿀",
+   "color": "#e8b84a",
+   "price": 20
+  },
+  "forgetmoss": {
+   "name": "잊음이끼",
+   "color": "#7f9a8c",
+   "price": 40
+  },
+  "frostmint": {
+   "name": "서리박하",
+   "color": "#bfe8d8",
+   "price": 15
+  },
+  "barley": {
+   "name": "보리",
+   "color": "#d8c08a",
+   "price": 10
+  },
+  "rowan": {
+   "name": "마가목 열매",
+   "color": "#d0503a",
+   "price": 15
+  },
+  "pineresin": {
+   "name": "송진",
+   "color": "#c9973a",
+   "price": 15
+  },
+  "soapwort": {
+   "name": "비누풀",
+   "color": "#e6d8f0",
+   "price": 15
+  },
+  "glowmoss": {
+   "name": "빛이끼",
+   "color": "#a8f0a0",
+   "price": 25
+  },
+  "lavender": {
+   "name": "라벤더",
+   "color": "#a98fd8",
+   "price": 20
+  },
+  "wormwood": {
+   "name": "쑥",
+   "color": "#7f9a6a",
+   "price": 10
+  },
+  "tinder": {
+   "name": "부싯깃버섯",
+   "color": "#9a6a4a",
+   "price": 15
+  }
+ },
+ "processes": {
+  "grind": {
+   "name": "빻기",
+   "tool": "공이와 막자사발"
+  },
+  "stir": {
+   "name": "젓기",
+   "tool": "주걱"
+  },
+  "filter": {
+   "name": "거르기",
+   "tool": "거름천"
+  },
+  "boil": {
+   "name": "끓이기",
+   "tool": "솥",
+   "working": "솥이 보글보글 끓는 중",
+   "wait": true,
+   "done": "솥에서 나는 냄새가 달라졌다. 다 끓은 것 같다."
+  },
+  "distill": {
+   "name": "증류하기",
+   "tool": "증류기",
+   "working": "증류기에서 한 방울씩 떨어지는 중",
+   "wait": true,
+   "done": "증류기에서 떨어지던 방울이 멎었다. 다 된 것 같다."
+  },
+  "roast": {
+   "name": "볶기",
+   "tool": "작은 화로"
+  },
+  "cool": {
+   "name": "식히기",
+   "tool": "찬물 대야"
+  },
+  "steep": {
+   "name": "우려내기",
+   "tool": "우림 단지",
+   "working": "우림 단지에서 천천히 우러나는 중",
+   "wait": true,
+   "done": "단지 뚜껑 틈으로 향이 진하게 새어 나온다. 다 우러난 것 같다."
+  }
+ },
+ "potions": {
+  "healing": {
+   "name": "치유 물약",
+   "color": "#e35d6a"
+  },
+  "fireward": {
+   "name": "화염 저항 물약",
+   "color": "#f0a040"
+  },
+  "sleep": {
+   "name": "수면 물약",
+   "color": "#8a7fd1"
+  },
+  "murky": {
+   "name": "탁한 혼합물",
+   "color": "#5b5348"
+  },
+  "calm": {
+   "name": "진정 물약",
+   "color": "#a7c7b5"
+  },
+  "pain": {
+   "name": "진통 물약",
+   "color": "#d9a0b0"
+  },
+  "clear_eye": {
+   "name": "맑은 눈 물약",
+   "color": "#bfe6e0"
+  },
+  "wake": {
+   "name": "각성 물약",
+   "color": "#f7e26b"
+  },
+  "courage": {
+   "name": "용기 물약",
+   "color": "#e8743b"
+  },
+  "fever": {
+   "name": "해열 물약",
+   "color": "#9fc5e8"
+  },
+  "warmth": {
+   "name": "온기 물약",
+   "color": "#f0b27a"
+  },
+  "forget": {
+   "name": "망각 물약",
+   "color": "#c8c8d8"
+  },
+  "stomach": {
+   "name": "속풀이 물약",
+   "color": "#d9b77e"
+  },
+  "throat": {
+   "name": "목 물약",
+   "color": "#f2d58a"
+  },
+  "antidote": {
+   "name": "해독 물약",
+   "color": "#7fbf6a"
+  },
+  "snore": {
+   "name": "코골이 물약",
+   "color": "#b8d8e8"
+  },
+  "glow": {
+   "name": "빛 물약",
+   "color": "#d8ffb0"
+  },
+  "stain": {
+   "name": "얼룩빼기 물약",
+   "color": "#e8e0f8"
+  },
+  "scent": {
+   "name": "향 물약",
+   "color": "#c8a8e8"
+  },
+  "rustguard": {
+   "name": "녹막이 기름",
+   "color": "#b08040"
+  },
+  "kindle": {
+   "name": "불씨 물약",
+   "color": "#f08a3a"
+  },
+  "pest": {
+   "name": "쥐 쫓는 약",
+   "color": "#8a9a5a"
+  }
+ },
+ "recipes": [
+  {
+   "result": "healing",
+   "vessel": "cauldron",
+   "steps": [
+    "add:moonherb:ground",
+    "add:spring",
+    "boil"
+   ]
+  },
+  {
+   "result": "fireward",
+   "vessel": "cauldron",
+   "steps": [
+    "add:salamander",
+    "add:frostcap",
+    "stir",
+    "boil",
+    "filter"
+   ]
+  },
+  {
+   "result": "sleep",
+   "vessel": "still",
+   "steps": [
+    "add:moonherb:ground",
+    "add:frostcap:ground",
+    "add:ashroot",
+    "distill"
+   ]
+  },
+  {
+   "result": "calm",
+   "vessel": "cauldron",
+   "steps": [
+    "add:spring",
+    "add:ashroot",
+    "stir",
+    "boil"
+   ]
+  },
+  {
+   "result": "pain",
+   "vessel": "still",
+   "steps": [
+    "add:willowbark:ground",
+    "add:spring",
+    "distill"
+   ]
+  },
+  {
+   "result": "clear_eye",
+   "vessel": "cauldron",
+   "steps": [
+    "add:eyebright",
+    "add:spring",
+    "boil",
+    "filter"
+   ]
+  },
+  {
+   "result": "wake",
+   "vessel": "still",
+   "steps": [
+    "add:dawnbloom:ground",
+    "add:salamander",
+    "distill"
+   ]
+  },
+  {
+   "result": "courage",
+   "vessel": "cauldron",
+   "steps": [
+    "add:lionmane:ground",
+    "add:honey",
+    "boil"
+   ]
+  },
+  {
+   "result": "fever",
+   "vessel": "cauldron",
+   "steps": [
+    "add:willowbark",
+    "add:frostcap",
+    "boil",
+    "filter"
+   ]
+  },
+  {
+   "result": "warmth",
+   "vessel": "cauldron",
+   "steps": [
+    "add:honey",
+    "add:salamander",
+    "stir",
+    "boil"
+   ]
+  },
+  {
+   "result": "forget",
+   "vessel": "still",
+   "steps": [
+    "add:forgetmoss:ground",
+    "add:moonherb",
+    "add:spring",
+    "distill"
+   ]
+  },
+  {
+   "result": "stomach",
+   "vessel": "jar",
+   "steps": [
+    "add:barley:roasted",
+    "add:spring",
+    "steep"
+   ]
+  },
+  {
+   "result": "throat",
+   "vessel": "jar",
+   "steps": [
+    "add:honey",
+    "add:frostmint",
+    "add:spring",
+    "steep",
+    "filter"
+   ]
+  },
+  {
+   "result": "antidote",
+   "vessel": "cauldron",
+   "steps": [
+    "add:rowan:ground",
+    "add:ashroot",
+    "add:spring",
+    "boil",
+    "cool"
+   ]
+  },
+  {
+   "result": "snore",
+   "vessel": "jar",
+   "steps": [
+    "add:frostmint",
+    "add:moonherb",
+    "steep",
+    "cool"
+   ]
+  },
+  {
+   "result": "glow",
+   "vessel": "still",
+   "steps": [
+    "add:glowmoss:ground",
+    "add:spring",
+    "distill",
+    "cool"
+   ]
+  },
+  {
+   "result": "stain",
+   "vessel": "jar",
+   "steps": [
+    "add:soapwort:ground",
+    "add:spring",
+    "steep",
+    "filter"
+   ]
+  },
+  {
+   "result": "scent",
+   "vessel": "still",
+   "steps": [
+    "add:lavender",
+    "add:spring",
+    "distill"
+   ]
+  },
+  {
+   "result": "rustguard",
+   "vessel": "still",
+   "steps": [
+    "add:pineresin",
+    "distill",
+    "cool"
+   ]
+  },
+  {
+   "result": "kindle",
+   "vessel": "cauldron",
+   "steps": [
+    "add:pineresin",
+    "add:tinder:roasted",
+    "boil"
+   ]
+  },
+  {
+   "result": "pest",
+   "vessel": "cauldron",
+   "steps": [
+    "add:wormwood:roasted",
+    "add:pineresin",
+    "stir",
+    "boil"
+   ]
+  }
+ ],
+ "starting_recipes": [
+  "healing",
+  "sleep"
+ ],
+ "tool_prices": {
+  "spatula": 20,
+  "cloth": 25,
+  "pan": 25,
+  "jar": 30,
+  "basin": 15
+ },
+ "starting_gold": 20,
+ "modifiers": {
+  "thin": {
+   "name": "묽은",
+   "step": "add:spring",
+   "taught_with": "calm",
+   "note": "약효가 순해진다. 먹고 나서 일을 해야 하는 사람, 아이들에게. (진정 물약을 배울 때 스승님이 일러 줌)"
+  },
+  "sweet": {
+   "name": "달콤한",
+   "step": "add:honey",
+   "taught_with": "",
+   "note": "약효는 그대로, 맛만 순해진다. 쓴 걸 못 넘기는 사람, 아이들에게. (묽게 하면 약효가 순해지는 것과는 다름)"
+  }
+ },
+ "decorations": {
+  "wooden_cat": {
+   "name": "나무 고양이",
+   "price": 20,
+   "color": "#a07850",
+   "side": "left",
+   "remarks": {
+    "eda": [
+     {
+      "speaker": "",
+      "text": "에다가 카운터 끝의 나무 고양이를 손가락으로 톡 건드린다."
+     },
+     {
+      "speaker": "에다",
+      "text": "어머, 우리 골목 고양이랑 똑같이 생겼네. 아침마다 빵 훔쳐 가는 놈이요. 얘는 안 훔쳐 가겠죠?"
+     }
+    ],
+    "miro": [
+     {
+      "speaker": "미로",
+      "text": "고양이다. 극단에도 한 마리 있어요. 줄은 저보다 그 녀석이 더 잘 타요. 진짜로요."
+     }
+    ],
+    "udo": [
+     {
+      "speaker": "우도",
+      "text": "이거 직접 깎은 거예요? 저도 쇠 다듬다 남은 나무로 뭘 깎아 보는데, 뭘 깎아도 돼지가 나와요."
+     }
+    ],
+    "humbaba": [
+     {
+      "speaker": "훔바바",
+      "text": "나무 고양이? 이런 인형 같은 건 질색이라구. 우리 마을 아줌마들이 맨날 이런 걸 내 머리맡에 놔뒀어. ...귀도 짝짝이잖아. 깎은 사람 손이 아직 덜 익었네."
+     }
+    ],
+    "linya": [
+     {
+      "speaker": "",
+      "text": "리냐가 카운터 끝의 나무 고양이를 보더니 자기 꼬리를 들어 옆에 대 본다."
+     },
+     {
+      "speaker": "리냐",
+      "text": "꼬리가 너무 짧다냐. 고양이 꼬리는 이만큼이다냐. 깎은 사람한테 전해 줘라냐!"
+     }
+    ],
+    "meri": [
+     {
+      "speaker": "메리",
+      "text": "나무 고양이입니다. 귀 크기가 짝짝이입니다. 장터에서 사셨다면 값을 깎으셨어야 합니다."
+     }
+    ]
+   }
+  },
+  "dried_flowers": {
+   "name": "말린 꽃다발",
+   "price": 25,
+   "color": "#c49a8a",
+   "side": "right",
+   "remarks": {
+    "eda": [
+     {
+      "speaker": "에다",
+      "text": "꽃 말려 두셨네요. 예쁘다. 우리 가게 창가에도 하나 걸어 볼까. 밀가루 날려서 금방 하얘지겠지만."
+     }
+    ],
+    "lola": [
+     {
+      "speaker": "롤라",
+      "text": "말린 꽃이다. 우리도 공연 끝나고 받은 꽃은 말려서 마차에 매달고 다녀. 다음 마을 갈 때까지."
+     }
+    ],
+    "linya": [
+     {
+      "speaker": "리냐",
+      "text": "말린 꽃이다냐. 이거 차로 끓여도 되냥? 아, 장식이구냐. 아깝다냐."
+     }
+    ],
+    "humbaba": [
+     {
+      "speaker": "훔바바",
+      "text": "꽃다발? 이런 건 내 취향 아니라구. 말린 꽃은 손대면 부스러지고, 쓸 데도 없잖아. ...너 이런 거 좋아해? 흠."
+     }
+    ],
+    "meri": [
+     {
+      "speaker": "메리",
+      "text": "말린 꽃은 먼지가 잘 앉습니다. 저희 여관 식당에도 걸어 봤는데, 엘리아나가 매주 털다가 결국 다 부스러뜨렸습니다."
+     }
+    ]
+   }
+  },
+  "glass_bottles": {
+   "name": "색유리 병",
+   "price": 45,
+   "color": "#5a9aa0",
+   "side": "right",
+   "remarks": {
+    "udo": [
+     {
+      "speaker": "우도",
+      "text": "저 색유리 병, 저희 대장간 옆 유리집 거예요. 그 집 아저씨가 불 쓰는 건 저희보다 무서워요."
+     }
+    ],
+    "miro": [
+     {
+      "speaker": "",
+      "text": "창으로 든 볕이 색유리 병을 지나 바닥에 얼룩을 만든다. 미로가 그걸 발끝으로 밟아 본다."
+     }
+    ],
+    "bartol": [
+     {
+      "speaker": "바르톨",
+      "text": "고운 병이오. 여기에 꿀물만 담아도 값이 두 배는 되겠구려. ...농담이오. 이제 그런 장사는 안 하오."
+     }
+    ],
+    "humbaba": [
+     {
+      "speaker": "훔바바",
+      "text": "색유리! 우리 마을에선 유리를 못 만들어. 좋은 모래가 없거든. 약병으로 쓰면 빛 들어가는 약이랑 안 들어가는 약을 나눠 담겠다. 그건 쓸모 있다구."
+     }
+    ],
+    "linya": [
+     {
+      "speaker": "",
+      "text": "창으로 든 볕이 색유리 병을 지나 카운터에 빛 조각을 만든다. 리냐가 그 빛을 손으로 덮어 잡으려다 놓친다."
+     },
+     {
+      "speaker": "리냐",
+      "text": "...방금 건 못 본 걸로 해 달라냐."
+     }
+    ],
+    "meri": [
+     {
+      "speaker": "",
+      "text": "메리가 창가의 색유리 병을 잠깐 본다."
+     },
+     {
+      "speaker": "메리",
+      "text": "빛이 예쁘게 들어옵니다. 깨지지 않게 선반 안쪽에 두십시오. 저희 여관 손님들은 꼭 그런 걸 건드립니다."
+     }
+    ]
+   }
+  },
+  "wool_rug": {
+   "name": "양털 깔개",
+   "price": 50,
+   "color": "#d8ccb0",
+   "side": "left",
+   "remarks": {
+    "lola": [
+     {
+      "speaker": "롤라",
+      "text": "깔개 새로 깔았네. 발밑이 폭신해. 하루 종일 땅바닥만 밟다 오니까 이런 게 좋다."
+     }
+    ],
+    "eda": [
+     {
+      "speaker": "에다",
+      "text": "바닥이 덜 차갑네요. 새벽에 화덕 앞에 서 있으면 발이 얼거든요. 이거 어디서 사셨어요?"
+     }
+    ],
+    "humbaba": [
+     {
+      "speaker": "훔바바",
+      "text": "깔개 폭신하다! 여기 누워서 자도 돼? 농담이야. ...반쯤."
+     }
+    ],
+    "linya": [
+     {
+      "speaker": "",
+      "text": "리냐가 깔개를 보자마자 발끝으로 꾹꾹 눌러 본다."
+     },
+     {
+      "speaker": "리냐",
+      "text": "폭신하다냐... 여기서 한숨만 자고 가도 되냥? 농담이다냐. 반만 농담이다냐."
+     }
+    ],
+    "meri": [
+     {
+      "speaker": "",
+      "text": "메리가 발밑의 양털 깔개를 내려다본다. 표정은 그대로다."
+     },
+     {
+      "speaker": "메리",
+      "text": "...좋은 양털입니다. 제 것은 아닙니다. 확인차 말씀드립니다."
+     }
+    ]
+   }
+  },
+  "star_chart": {
+   "name": "별자리 그림",
+   "price": 60,
+   "color": "#2f3f6a",
+   "side": "left",
+   "remarks": {
+    "fin": [
+     {
+      "speaker": "",
+      "text": "핀이 벽에 걸린 별자리 그림 앞에서 고개를 갸웃한다."
+     },
+     {
+      "speaker": "핀",
+      "text": "글씨가 옛날 글씨예요. 반은 틀리게 적혔는데, 그래도 예쁘게 썼어요. 쓴 사람이 별을 좋아했나 봐요."
+     }
+    ],
+    "humbaba": [
+     {
+      "speaker": "훔바바",
+      "text": "별 그림이네. 우리 마을은 산꼭대기 쪽이라 별은 실컷 봤어. 근데 이거 보면 밤에 길 찾는 데는 쓰겠다. 리냐한테 보여 줘야지."
+     }
+    ],
+    "linya": [
+     {
+      "speaker": "리냐",
+      "text": "별자리 그림이다냐. 밤길 잃으면 저 북쪽 별 보고 걸으면 된다냐. 고개 위에선 저게 제일 밝다냐."
+     }
+    ],
+    "meri": [
+     {
+      "speaker": "메리",
+      "text": "별자리 그림입니다. 엘리아나가 좋아하겠습니다. 엘리아나는 셈은 못 해도 별 이름은 다 압니다."
+     }
+    ]
+   }
+  },
+  "stuffed_owl": {
+   "name": "박제 올빼미",
+   "price": 70,
+   "color": "#8a7050",
+   "side": "right",
+   "remarks": {
+    "fin": [
+     {
+      "speaker": "핀",
+      "text": "저 올빼미, 깃털 하나만 빼 주시면 안 돼요? 깃펜 하나 만들게요. ...농담이에요. 눈이 무서워서요."
+     }
+    ],
+    "bartol": [
+     {
+      "speaker": "바르톨",
+      "text": "오, 올빼미! 연금공방이면 저게 있어야 하오. 내 수레에도 하나 있었으면 손님이 두 배는 왔을 거요."
+     }
+    ],
+    "miro": [
+     {
+      "speaker": "미로",
+      "text": "저 올빼미 눈이요. 줄 위에서 아래 볼 때 객석에서 누가 저렇게 보고 있으면 발이 굳어요."
+     }
+    ],
+    "humbaba": [
+     {
+      "speaker": "훔바바",
+      "text": "올빼미다! 우리 마을 어귀에도 살아. 밤에 몰래 개울가에 나가면 꼭 저렇게 쳐다봐. 고자질쟁이 눈이야."
+     }
+    ],
+    "linya": [
+     {
+      "speaker": "리냐",
+      "text": "저 올빼미, 아까부터 날 노려본다냐. 박제인 거 알아도 귀가 자꾸 그쪽으로 돌아간다냐."
+     }
+    ],
+    "meri": [
+     {
+      "speaker": "메리",
+      "text": "올빼미가 저를 보고 있습니다. 손님들도 이 정도로 똑바로 봐 주면 계산이 편할 것입니다."
+     }
+    ]
+   }
+  },
+  "iron_chime": {
+   "name": "훔바바의 쇠 풍경",
+   "price": 0,
+   "gift": true,
+   "color": "#8a8a96",
+   "side": "left",
+   "remarks": {
+    "eda": [
+     {
+      "speaker": "",
+      "text": "들어오는 문 위에서 풍경이 운다. 에다가 고개를 들어 올려다본다."
+     },
+     {
+      "speaker": "에다",
+      "text": "소리 좋네요. 우리 가게 문에도 하나 달고 싶다. 반죽하다가도 손님 오는 걸 알게요."
+     }
+    ],
+    "teo": [
+     {
+      "speaker": "",
+      "text": "문 위에서 풍경이 울리자 테오가 잠깐 멈춰 선다."
+     },
+     {
+      "speaker": "테오",
+      "text": "...행군 북 박자인 줄 알았군. 그보다 느려. 이 정도면 괜찮아."
+     }
+    ],
+    "fin": [
+     {
+      "speaker": "핀",
+      "text": "문에 단 거, 소리가 낮아서 좋아요. 광장 종소리는 너무 높아서 글씨가 떨리거든요."
+     }
+    ],
+    "bartol": [
+     {
+      "speaker": "바르톨",
+      "text": "오오, 문에 풍경이라! 손님 드는 소리가 이리 품위 있으니 값을 더 받아도 되겠구려. ...농담이오."
+     }
+    ],
+    "lola": [
+     {
+      "speaker": "롤라",
+      "text": "들어올 때 들었어. 땅, 땅, 땅. 줄 위에서 셋 세고 발 떼던 박자랑 똑같다."
+     }
+    ],
+    "udo": [
+     {
+      "speaker": "우도",
+      "text": "문에 단 거, 방앗간 뒤 헛간 대장장이 솜씨죠? 그 얇은 쇠로 저런 소리를 내려면... 저는 못 해요. 아버지도 못 하실걸요."
+     }
+    ],
+    "miro": [
+     {
+      "speaker": "",
+      "text": "미로가 문 위 풍경을 올려다보며 고개를 까딱인다."
+     },
+     {
+      "speaker": "미로",
+      "text": "이 박자면 줄 위에서도 안 떨겠어요. 하나, 둘, 셋."
+     }
+    ],
+    "linya": [
+     {
+      "speaker": "리냐",
+      "text": "문 위에 그거 훔바바 솜씨다냐! 소리만 들어도 안다냐. 작업대에 있어도 손님 온 거 알라고 단 거라고 한다냐. 훔바바는 쓸 데 없는 건 안 만든다냐. 히히!"
+     }
+    ],
+    "humbaba": [
+     {
+      "speaker": "",
+      "text": "훔바바가 문을 열자 풍경이 운다. 훔바바가 문을 한 번 더 열었다 닫는다."
+     },
+     {
+      "speaker": "훔바바",
+      "text": "하하! 몇 번을 들어도 좋다."
+     }
+    ],
+    "meri": [
+     {
+      "speaker": "메리",
+      "text": "풍경 소리가 맑습니다. 쇠를 잘 다룬 솜씨입니다. 어디서 산 건지 알려 주시면 여관 문에도 하나 달겠습니다."
+     }
+    ]
+   }
+  },
+  "crescent_lamp": {
+   "name": "초승달 등",
+   "price": 0,
+   "gift": true,
+   "color": "#d9c27a",
+   "side": "right",
+   "remarks": {
+    "meri": [
+     {
+      "speaker": "",
+      "text": "메리가 창가의 초승달 등을 보고, 초가 얼마나 탔는지 확인한다."
+     },
+     {
+      "speaker": "메리",
+      "text": "초는 아직 사흘은 더 갑니다. 잘 켜 두셨습니다."
+     }
+    ],
+    "linya": [
+     {
+      "speaker": "",
+      "text": "리냐가 창가의 초승달 등을 올려다본다."
+     },
+     {
+      "speaker": "리냐",
+      "text": "어, 이거 노래하는 초승달 간판 옆에 있던 거 아니냥? 밤에 의뢰 끝나고 돌아올 때 저게 보이면 마을 다 왔다 싶었다냐. 왜 여기 있냥?"
+     }
+    ],
+    "humbaba": [
+     {
+      "speaker": "훔바바",
+      "text": "저 초승달 등, 쇠가 좋다구. 칠은 다 벗겨졌는데 뼈대는 하나도 안 휘었어. 옛날 대장장이가 제대로 두드린 거야. 칠만 새로 해 주면 백 년은 간다구."
+     }
+    ],
+    "eda": [
+     {
+      "speaker": "에다",
+      "text": "어머, 저거 여관 간판 옆에 달려 있던 등이죠? 새벽에 빵 반죽하러 나갈 때 늘 저게 켜져 있었는데. 여기 오니까 반갑네요."
+     }
+    ],
+    "teo": [
+     {
+      "speaker": "테오",
+      "text": "그 등. 묵던 여관 간판 옆에 달려 있던 거군. 밤에 잠이 안 와서 창밖을 보면 늘 저게 켜져 있었어."
+     }
+    ]
+   }
+  }
+ }
+}

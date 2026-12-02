@@ -1,0 +1,29 @@
+배경음악 크레딧 (게임 크레딧 화면에 아래 CC BY 곡 표기를 넣어야 함)
+
+[CC BY 4.0 - 크레딧 표기 필수]
+Kevin MacLeod (incompetech.com) 곡은 작곡가가 아래 형식의 표기를 요구함:
+
+"Teller of the Tales" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+  -> counter_1.mp3
+
+"Midnight Tale" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+  -> counter_2.mp3
+
+"The Parting" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+  -> ending_bitter.mp3
+
+[CC0 - 표기 의무 없음, 넣어 주면 좋음]
+title.mp3        "Medieval: Exploration" - RandomMind   https://opengameart.org/content/medieval-exploration
+market.mp3       "Medieval: Market Day" (Loop) - RandomMind   https://opengameart.org/content/medieval-market-day
+night.mp3        "Calm fireplace guitar song" - ShggothSlave   https://opengameart.org/content/calm-fireplace-guitar-song
+ending_happy.mp3 "End of the trip" - Komiku   https://opengameart.org/content/end-of-the-trip
+ending_bad.mp3   "Long Winter" - Indieteur   https://opengameart.org/content/long-winter
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+곡에 딸린 license/readme 파일은 없었음 (모두 음원 파일 하나씩만 배포).
