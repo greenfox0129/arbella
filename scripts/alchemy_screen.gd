@@ -70,7 +70,7 @@ const PLACES := {
 const LID_ON := Rect2(1005, 444, 110, 46)
 const LID_OFF := Rect2(1140, 480, 110, 46)
 const HEARTH := Rect2(515, 630, 130, 70)    # 솥 밑 장작 (누르면 불)
-const BURNER := Rect2(765, 540, 120, 30)    # 증류기 버너 (누르면 불)
+const BURNER := Rect2(745, 548, 176, 72)    # 증류기 버너 그림 자리 (누르면 불)
 ## 장터에서 사야 놓이는 것 (작업대 id → 도구 id)
 const BOUGHT := { "brazier": "pan", "pan": "pan", "jar": "jar", "basin": "basin", "spatula": "spatula", "cloth": "cloth" }
 const LOCK_TEXT := "(%s 자리. 광장 장터 철물점에서 살 수 있다)"
@@ -112,10 +112,12 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 
 	_request_label = Label.new()
-	_request_label.position = Vector2(20, 12)
-	_request_label.size = Vector2(1000, 34)
+	_request_label.position = Vector2(22, 60)  # 위 들보에는 메뉴·기록 버튼이 있어서 그 아래로
+	_request_label.size = Vector2(800, 30)
 	_request_label.clip_text = true
-	_request_label.add_theme_font_size_override("font_size", 20)
+	_request_label.add_theme_font_size_override("font_size", 19)
+	_request_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_request_label.add_theme_constant_override("outline_size", 5)
 	_request_label.add_theme_color_override("font_color", LIGHT)
 	_request_label.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_request_label)
@@ -126,21 +128,21 @@ func _init() -> void:
 	add_child(back_button)
 
 	_hint_panel = _make_note_panel(Color(0.1, 0.075, 0.06, 0.88), LIGHT)
-	_hint_panel.position = Vector2(20, 64)
+	_hint_panel.position = Vector2(20, 90)
 	add_child(_hint_panel)
 	_hint_label = Label.new()
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint_label.custom_minimum_size = Vector2(776, 0)
-	_hint_label.add_theme_font_size_override("font_size", 20)
+	_hint_label.add_theme_font_size_override("font_size", 18)
 	_hint_label.add_theme_color_override("font_color", Color("#e8d9b5"))
 	_hint_label.mouse_filter = MOUSE_FILTER_IGNORE
 	_hint_panel.add_child(_hint_label)
 	_hint_panel.hide()
 
 	var message_panel := _make_note_panel(Color(0.1, 0.075, 0.06, 0.82), Color("#8a6a3a"))
-	message_panel.position = Vector2(400, 662)
-	message_panel.custom_minimum_size = Vector2(700, 46)
-	message_panel.size = Vector2(700, 46)
+	message_panel.position = Vector2(390, 662)
+	message_panel.custom_minimum_size = Vector2(880, 46)
+	message_panel.size = Vector2(880, 46)
 	add_child(message_panel)
 	_message_label = Label.new()
 	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -157,7 +159,7 @@ func _init() -> void:
 func _ready() -> void:
 	_font = get_theme_default_font()
 	for file in ["bench_bg", "mortar", "pestle", "cauldron", "still", "jar", "jar_lid", "brazier", "pan",
-			"spatula", "cloth", "flask", "flask_liquid", "basin", "book", "bucket", "fire", "crushed", "powder"]:
+			"spatula", "cloth", "flask", "flask_liquid", "burner", "basin", "book", "bucket", "fire", "crushed", "powder"]:
 		_tex[file] = load(ART + file + ".svg")
 	for id in GameData.ingredients:
 		var path: String = ART + "ing_" + id + ".svg"
@@ -564,7 +566,7 @@ func _spot_at(pos: Vector2) -> Dictionary:
 	if PLACES["mortar"].has_point(pos):
 		return { "kind": "mortar", "id": "mortar" }
 	for vessel in VESSELS:
-		if _owns(vessel) and PLACES[vessel].has_point(pos):
+		if _owns(vessel) and _vessel_hit(vessel).has_point(pos):
 			return { "kind": "vessel", "id": vessel }
 	return {}
 
@@ -578,9 +580,17 @@ func _target_at(pos: Vector2) -> String:
 	if _owns("pan") and PLACES["pan"].merge(PLACES["brazier"]).has_point(pos):
 		return "pan"
 	for vessel in VESSELS:
-		if _owns(vessel) and PLACES[vessel].grow(10).has_point(pos):
+		if _owns(vessel) and _vessel_hit(vessel).grow(10).has_point(pos):
 			return vessel
 	return ""
+
+
+## 그릇을 집거나 그릇에 놓는 자리. 증류기는 아래 버너 자리를 빼서 버너와 겹치지 않게.
+func _vessel_hit(vessel: String) -> Rect2:
+	var r: Rect2 = PLACES[vessel]
+	if vessel == "still":
+		r.size.y = BURNER.position.y - r.position.y
+	return r
 
 
 func _bowl_center(place: String) -> Vector2:
@@ -848,8 +858,12 @@ func _draw_still() -> void:
 		draw_circle(Vector2.ZERO, 50.0, color)
 		draw_set_transform(Vector2.ZERO)
 	if _busy_vessel == "still":
-		_draw_fire(Rect2(r.position.x + 64, r.position.y + 206, 44, 44))
+		_draw_fire(Rect2(BURNER.position.x + 52, BURNER.position.y - 50, 48, 54))
 	_draw_tex("still", r, Color(1, 1, 1, 0.35) if held else Color.WHITE)
+	_draw_tex("burner", BURNER)
+	# 재료가 들어 있고 아직 불을 안 켰으면 버너가 깜빡이며 눌러 달라고 알려 줌
+	if _held.is_empty() and _busy_vessel == "" and not _logs["still"].is_empty():
+		draw_rect(BURNER.grow(4), Color(1.0, 0.85, 0.45, 0.3 + 0.25 * sin(_time * 5.0)), false, 4.0)
 	if _busy_vessel == "still":
 		var p := fmod(_time * 0.9, 1.0)
 		draw_circle(r.position + Vector2(206, 214 + p * 50), 4.0, Color(0.8, 0.9, 1.0, 0.8 * (1.0 - p)))
@@ -923,6 +937,10 @@ func _draw_held() -> void:
 
 
 func _draw_hover() -> void:
+	# 불 켜는 곳(장작·버너·뚜껑)은 그릇 쪽지보다 먼저 이름을 보여 줌
+	if _held.is_empty() and (HEARTH.has_point(_mouse) or BURNER.has_point(_mouse) or (_owns("jar") and _lid_rect().has_point(_mouse))):
+		_draw_tip(_hover_text())
+		return
 	# 그릇·사발·팬 위: 지금까지 한 일 쪽지
 	var lines: PackedStringArray = []
 	var anchor := Vector2.ZERO
@@ -951,7 +969,10 @@ func _draw_hover() -> void:
 	if not lines.is_empty():
 		_draw_note(lines, anchor)
 		return
-	var text := _hover_text()
+	_draw_tip(_hover_text())
+
+
+func _draw_tip(text: String) -> void:
 	if text != "":
 		var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		var pos := _mouse + Vector2(16, 26)

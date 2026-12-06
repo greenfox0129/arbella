@@ -72,8 +72,18 @@ svg('still', 230, 300, `
 <path d="M64 108 L64 74 Q64 44 86 40 Q108 44 108 74 L108 108 Z" fill="#c98048" ${st()}/>
 <ellipse cx="86" cy="40" rx="30" ry="12" fill="#d99460" ${st()}/>
 <path d="M44 150 Q46 128 64 122" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="6" stroke-linecap="round"/>
-<path d="M40 244 L132 244 L140 262 L32 262 Z" fill="#a37a3a" ${st()}/>
-<path d="M48 262 L40 296 M124 262 L132 296" ${st(7)}/>`);
+`);
+
+// 증류기 버너 (누르면 불): 놋쇠 등잔과 오른쪽의 큼직한 손잡이
+svg('burner', 176, 72, `
+<path d="M136 48 L154 48" ${st(8)}/>
+<circle cx="158" cy="48" r="13" fill="#d99460" ${st()}/>
+<path d="M151 48 L165 48 M158 41 L158 55" stroke="#8f5534" stroke-width="3" stroke-linecap="round"/>
+<path d="M12 68 L140 68 L130 34 Q76 16 22 34 Z" fill="#c9973a" ${st()}/>
+<path d="M18 56 L134 56" stroke="#a37a3a" stroke-width="5"/>
+<path d="M30 40 Q50 30 70 28" fill="none" stroke="#f2d080" stroke-width="5" stroke-linecap="round"/>
+<rect x="64" y="10" width="24" height="18" rx="4" fill="#8a6a3a" ${st()}/>
+<path d="M76 2 L76 10" ${st(5)}/>`);
 
 svg('jar', 140, 150, `
 <path d="M28 30 Q4 60 14 110 Q24 146 70 146 Q116 146 126 110 Q136 60 112 30 Z" fill="#b9744a" ${st()}/>
