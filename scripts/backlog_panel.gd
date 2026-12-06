@@ -3,7 +3,7 @@ extends Control
 ## 지나간 대화 기록 창. 게임 중 메뉴(GameMenu)가 띄움: 위쪽 [대화 기록] 버튼, L 키, 또는 메뉴의 [대화 기록].
 ## 휠을 올려서 여는 방식은 넣지 않음 (사용자: 불편함).
 ## 기록은 GameData.dialogue_log에 쌓임 (DialogueBox가 한 줄 보여 줄 때마다 추가, 저장에도 들어감).
-## 날이 바뀌는 곳에 "n일째" 구분줄. 이름은 금색, 지문은 흐리게, 속마음은 기울임꼴.
+## 날이 바뀌는 곳에 "n일째" 구분줄. 이름은 금색, 지문은 흐리게, 속마음은 따뜻한 색.
 ## 닫기: [닫기] 버튼, Esc, L 키, 창 바깥 클릭.
 
 signal closed
@@ -22,7 +22,6 @@ func _init() -> void:
 	_text.custom_minimum_size = Vector2(860, 470)
 	_text.add_theme_font_size_override("normal_font_size", 19)
 	_text.add_theme_font_size_override("bold_font_size", 19)
-	_text.add_theme_font_size_override("italics_font_size", 19)
 	_text.add_theme_constant_override("line_separation", 4)
 	box.add_child(_text)
 

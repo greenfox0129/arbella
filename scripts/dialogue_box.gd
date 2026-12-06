@@ -9,7 +9,10 @@ extends Control
 ##   "if": "플래그"         그 플래그가 있을 때만 나오는 줄
 ##   "if_not": "플래그"     그 플래그가 없을 때만 나오는 줄
 ##   "set": "플래그"        이 줄이 나오면 플래그를 기억 (text 없이 써도 됨)
-##   "thought": true       주인공의 속마음. 이름 없이 따뜻한 색으로 (기울임 없음) (손님이 나간 뒤 "leave" 등)
+##   "thought": true       주인공의 속마음. 이름 없이 따뜻한 색으로 (손님이 나간 뒤 "leave" 등)
+##   "face": "shy"         이 줄부터 초상화 인물의 표정 그림을 바꿈 (asset/characters/<인물id>_shy.png).
+##                          "base"면 기본 그림으로. 그림이 아직 없으면 기본 그림이 나옴.
+##                          대화(start 한 번)가 새로 시작되면 기본 그림으로 돌아감 (main.gd _on_face_changed)
 ##   "vessel": "cauldron"   끓는 동안 대화(small_talk)에서만 씀. 지금 불에 올린 그릇이 이것일 때만 나옴
 ##                          (main.gd _for_vessel이 거름. 주문과 다른 그릇으로 끓여도 지문이 맞게)
 ## 플래그는 GameData.flags에 저장되어 다음 날에도 기억됩니다.
@@ -18,6 +21,7 @@ extends Control
 ## 보여 준 줄은 GameData.log_line으로 대화 기록에 남음 (창은 GameMenu의 [대화 기록] 버튼이나 L 키로).
 
 signal finished  ## 마지막 줄까지 넘기면 발생
+signal face_changed(face: String)  ## 줄의 "face". 대화를 새로 시작할 때는 ""(기본 그림)
 
 var _lines: Array = []
 var _index := 0
@@ -63,7 +67,6 @@ func _init() -> void:
 	_text_label.size_flags_vertical = SIZE_EXPAND_FILL
 	_text_label.mouse_filter = MOUSE_FILTER_IGNORE
 	_text_label.add_theme_font_size_override("normal_font_size", 22)
-	_text_label.add_theme_font_size_override("italics_font_size", 22)  # 속마음(기울임)도 대사와 같은 크기
 	_text_label.add_theme_font_size_override("bold_font_size", 22)
 	vbox.add_child(_text_label)
 
@@ -79,6 +82,7 @@ func _init() -> void:
 func start(lines: Array) -> void:
 	_lines = lines.duplicate()
 	_index = 0
+	face_changed.emit("")
 	show()
 	_show_line()
 
@@ -92,6 +96,8 @@ func _show_line() -> void:
 			continue
 		if line.has("set"):
 			GameData.set_flag(line["set"])
+		if line.has("face"):
+			face_changed.emit(str(line["face"]))
 		if line.get("text", "") == "":
 			_index += 1  # 플래그만 세우는 줄
 			continue
@@ -100,7 +106,7 @@ func _show_line() -> void:
 		var text: String = line.get("text", "")
 		var thought: bool = line.get("thought", false)
 		GameData.log_line(speaker, text, thought)
-		_text_label.text = text  # 속마음도 기울임 없이 (색으로만 구분)
+		_text_label.text = text
 		# 지문은 흐린 색, 속마음은 따뜻한 색으로 구분 (임시 연출)
 		if speaker != "":
 			_text_label.modulate = Color(1, 1, 1)

@@ -3,12 +3,14 @@ extends Control
 ## 광장 장터. 아침(문 열기 전)과 저녁(문 닫은 뒤)에 플레이어가 직접 들릅니다.
 ##   - 재료와 도구: 한 번 사면 계속 씀 (소모되지 않음). 산 것만 작업대 선반/도구 걸이에 나옴
 ##   - 잡화점 장식품: 쓸모는 없음. 산 것은 카운터에 놓이고, 손님이 가끔 알아봄
-##   - 스승님께 드릴 것 (저녁에만): 하룻밤에 하나. 그날 밤 스승님 이야기가 한 장 열림
-## 값은 data/recipes.json(재료 price, tool_prices, decorations)과 data/episodes.json(master_route.gifts)에 있습니다.
+##   - 선물 (저녁에만): 하루에 하나. 스승님 것은 그날 밤, 다른 사람 것은 그 사람이 다음에 왔을 때 건넴.
+##     위기가 정해지면(25일) 더는 팔지 않음
+## 값은 data/recipes.json(재료 price, tool_prices, decorations)과 data/episodes.json(gifts)에 있습니다.
 
 signal closed
 signal gold_changed
 
+const GIFT_HEADERS := { "master": "스승님께 드릴 것", "humbaba": "훔바바에게 줄 것", "linya": "리냐에게 줄 것", "meri": "메리에게 줄 것" }
 const TOOL_NAMES := { "spatula": "주걱", "cloth": "거름천", "pan": "작은 화로", "jar": "우림 단지", "basin": "찬물 대야" }
 
 var _evening := false
@@ -110,26 +112,28 @@ func _rebuild() -> void:
 			_list.add_child(_row(deco_name, price, GameData.owned.has(id), "놓아 둠",
 				func(): _buy_decoration(id, price, deco_name)))
 
-	if not _evening:
+	if not _evening or GameData.crisis_owner != "" or GameData.gift_people().is_empty():
 		return
-	_list.add_child(_header("스승님께 드릴 것"))
-	if GameData.tonight_gift != "":
-		_list.add_child(_note("오늘 밤 드릴 %s을(를) 샀다." % GameData.route_gifts[GameData.tonight_gift].get("name", "")))
+	if GameData.bought_gift_today():
+		_list.add_child(_header("선물"))
+		_list.add_child(_note("오늘은 이미 선물을 하나 샀다."))
 		return
-	if not GameData.can_buy_gift():
-		_list.add_child(_note("오늘은 스승님께 드릴 만한 게 눈에 띄지 않는다."))
-		return
-	var any_left := false
-	for id in GameData.route_gifts:
-		if GameData.gifts_given.has(id):
+	for who in GameData.gift_people():
+		_list.add_child(_header(GIFT_HEADERS.get(who, "%s에게 줄 것" % GameData.character_name(who))))
+		if not GameData.can_buy_gift(who):
+			_list.add_child(_note("오늘 밤은 스승님께 드릴 만한 게 눈에 띄지 않는다."))
 			continue
-		any_left = true
-		var gift: Dictionary = GameData.route_gifts[id]
-		var price := int(gift.get("price", 0))
-		_list.add_child(_row(gift.get("name", id), price, false, "",
-			func(): _buy_gift(id, gift.get("name", id))))
-	if not any_left:
-		_list.add_child(_note("드릴 만한 건 이미 다 드렸다."))
+		var any_left := false
+		for id in GameData.gifts[who]:
+			if GameData.gift_bought(id):
+				continue
+			any_left = true
+			var gift: Dictionary = GameData.gifts[who][id]
+			var price := int(gift.get("price", 0))
+			_list.add_child(_row(gift.get("name", id), price, false, "",
+				func(): _buy_gift(id, who, gift.get("name", id))))
+		if not any_left:
+			_list.add_child(_note("줄 만한 건 이미 다 샀다."))
 
 
 func _buy(id: String, price: int, item_name: String) -> void:
@@ -152,9 +156,12 @@ func _buy_decoration(id: String, price: int, item_name: String) -> void:
 	_rebuild()
 
 
-func _buy_gift(id: String, item_name: String) -> void:
-	if GameData.buy_gift(id):
-		_message.text = "%s을(를) 샀다. 오늘 밤 스승님께 드리자." % item_name
+func _buy_gift(id: String, who: String, item_name: String) -> void:
+	if GameData.buy_gift(id, who):
+		if who == "master":
+			_message.text = "%s을(를) 샀다. 오늘 밤 스승님께 드리자." % item_name
+		else:
+			_message.text = "%s을(를) 샀다. 다음에 오면 건네자." % item_name
 		gold_changed.emit()
 		Sfx.play("coins")
 	else:

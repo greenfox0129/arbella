@@ -17,12 +17,20 @@ extends Node
 ##   방문의 request를 "calm:thin"처럼 적으면 그 형태를 줘야 성공. 그냥 "calm"을 주면
 ##   special의 "calm" 반응이 나옴 (없으면 실패). request가 "calm"이면 "calm:thin"을 줘도 성공.
 ##
-## 에피소드 규칙 (자세한 건 에피소드_설계.md)
-##   - 메인 스토리는 없고, 조건(requires)이 있는 에피소드 여러 개가 있음
+## 에피소드 규칙
+##   - 조건(requires)이 있는 에피소드 여러 개가 있음
 ##   - 사이드(조연) 에피소드는 하루 손님이 둘이 되게 채움 (side_per_day). 모두 4회, 이틀 간격이라
 ##     네 이야기가 홀수 날 둘, 짝수 날 둘로 번갈아 옴. 하나가 끝나면 그 자리에 조건이 맞는 이야기를 랜덤으로 시작
-##   - 메인 에피소드(main_characters의 인물이 나오는 것)는 사이드 자리와 상관없이 그 위에 하루 한 명 얹힘.
-##     사이드가 모자란 날에 시작하는 메인은 하루 둘까지 겹칠 수 있음
+##   - 메인 에피소드(main_characters의 인물이 나오는 것)는 랜덤으로 시작하지 않고 날짜표대로 옴 (캐릭터_설정.md '엔딩 루트').
+##     "main_part": "daily"  일상. "start_day"에 시작하고 방문마다 "after_days"(나흘) 뒤에 옴. 당겨지지 않음
+##     "main_part": "crisis" 위기. crisis_day(25일) 아침에 선물을 가장 많이 받은 사람("owner") 것 하나만 시작
+##                            (동점이면 랜덤. 메인 손님 본인이 이상한 약을 두 번 받은 사람은 뺌.
+##                             스승님은 선물을 하나라도 받았고 세 사람 일상이 다 끝났을 때만)
+##     "owner": 인물 id     그 이야기의 주인 (선물·위기 고르기에 씀)
+##   - 위기의 마지막 방문 날(finale_day)엔 그 사람 이야기만 나옴. 사이드·대비용은 그 전날까지 끝날 수 있을 때만 시작
+##   - 위기에서 맞지 않는 약(실패 반응, 또는 "miss": true인 특별 반응)을 crisis_miss_limit(2)번 주면
+##     <위기id>_bitter 플래그가 서고, ends_game 엔딩에 "bitter": "엔딩id"가 있으면 그 아쉬운 엔딩으로 바뀜.
+##     "miss": true 특별 반응을 받은 방문엔 <방문id>_miss 플래그가 섬
 ##   - 사이드는 주문하는 약을 시작할 때 다 몰라도, 그 방문 날까지 배울 수 있으면 시작함
 ##
 ## 조건(requires) 하나의 형식
@@ -38,12 +46,17 @@ extends Node
 ##                                    (예: 일주일짜리 의뢰를 떠난 인물이 돌아오는 후속 에피소드)
 ##
 ## 밤 장면 에피소드 ("night_only": true)
-##   카운터 손님 없이 밤 스승님 장면에서만 진행되는 에피소드. 손님 자리를 차지하지 않고,
-##   조건이 맞으면 아침에 바로 시작됨. 방문마다 "night" 대사만 있으면 됨.
+##   방문 하나만 밤 장면으로 하려면 그 방문에 "night_scene": true (낮 손님 방문과 섞을 때. 예: 스승님 위기)
+##   카운터 손님 없이 밤 스승님 장면에서만 진행되는 에피소드. 손님 자리를 차지하지 않음.
+##   방문마다 "night" 대사만 있으면 됨.
 ##
 ## 에피소드 선택 항목
-##   "urgent": true        조건이 맞으면 다음 날 아침 랜덤 추첨보다 먼저 시작 (메인은 다른 메인과 날이 겹쳐도 바로)
+##   "urgent": true        조건이 맞으면 다음 날 아침 랜덤 추첨보다 먼저 시작
 ##                         (앞 에피소드 바로 다음 날 이어져야 하는 이야기용. 예: 「빵집의 마지막 행렬」)
+##   "reserve": true       대비용 (방문 1~2번). 평소엔 안 나오고, 손님이 아무도 없을 날이나
+##                         위기가 시작된 뒤 4회짜리가 마지막 날 전에 못 끝나서 조연 자리가 빌 때만 옴
+##   "ends_game": "엔딩id"  이 에피소드가 끝나면 그날 밤 장면 뒤에 그 엔딩으로 게임이 끝남.
+##                         결말마다 다르게 하려면 { "결말id": "엔딩id", "*": "엔딩id" } 꼴
 ##   "start_flags": [...]  에피소드가 시작될 때 세우는 플래그 (예: last_procession = 마지막 행렬이 지나감)
 ##
 ## 자동으로 세워지는 플래그 (방문 id는 "에피소드id_방문번호", 1부터)
@@ -53,50 +66,21 @@ extends Node
 ##                            아예 맞지 않는 약(실패 반응)을 받았음. 특별 반응은 해당 안 됨.
 ##                            후속 에피소드 requires에 { "not_flag": "앞에피소드id_had_failure_인물id" }를 적으면
 ##                            그 손님 본인이 이상한 약을 받은 판에선 그 후속이 열리지 않음 (다른 사람이 받았으면 대사로만).
-##                            엔딩 루트로 가는 길의 에피소드엔 이 조건 대신 아래 closed_<인물id>를 씀
-##   closed_<인물id>  episodes.json "strike_limits" { "linya": 2, ... }에 적힌 메인 인물이 엔딩 루트가 아닌 에피소드에서
-##                    이상한 약(실패 반응)을 그 횟수만큼 받으면 섬 (strike_<인물id>_<방문id> 플래그를 셈).
-##                    한 번은 봐주고 대사(if <앞에피소드id>_had_failure_<인물id>)로만 반응, 두 번째부터 그 인물의 엔딩 길
-##                    후속 requires의 { "not_flag": "closed_인물id" }로 막힘
 ##
 ## 손님 없는 날은 만들지 않음 (fill_slots 끝의 _avoid_empty_day). 오늘 올 손님이 없으면 차례로:
-##   1) 조건이 맞는 새 에피소드를 자리와 상관없이 하나 시작
-##   2) 단골 에피소드("filler": true)의 다음 방문. 단골은 이런 날에만 오고, 자리를 차지하지 않고,
-##      평소 추첨으로는 시작되지 않음. 진행 중인 단골이 있으면 그 이야기를 먼저 이어 감
-##   3) 단골 이야기도 다 들었으면, 며칠 뒤에 오기로 한 손님 중 가장 먼저 올 손님을 오늘로 당김
+##   1) 며칠 뒤에 오기로 한 손님 중 가장 먼저 올 손님을 오늘로 당김
 ##      (방문에 "fixed_wait": true가 있으면 당기지 않음: 대사가 그 날짜에 기대는 방문. 예: "이틀 만에 열이 내렸어")
+##   2) 앞 에피소드 뒤 닷새 이하로 기다리는 후속 에피소드를 오늘 시작
+##   3) 대비용 에피소드
 ##   4) 그래도 없으면 "fixed_wait" 방문까지 당김
-##   (끝난 에피소드 뒤 "days_since"로 기다리는 날은 당기지 않음. 예: 일주일 의뢰를 떠난 리냐)
 ##
-## 엔딩 루트 (episodes.json 맨 위 "endings" + 에피소드의 "ending_route"/"ends_game")
-##   "ending_route": "루트id"  이 에피소드는 그 엔딩 루트의 일부. 한 판에서 어느 루트의 에피소드가
-##                            한 번 시작되면(route_lock_<루트id> 플래그), 다른 루트의 에피소드는 더 시작되지 않음.
-##                            평소 손님 에피소드는 그대로 계속 옴.
-##   "ends_game": "엔딩id"     이 에피소드가 끝나면 그날 밤 장면 뒤에 그 엔딩으로 게임이 끝남.
-##                            결말마다 다르게 하려면 { "결말id": "엔딩id", "*": "엔딩id" } 꼴.
-##   "endings": { "엔딩id": { title, character, lines(마지막 장면 대사) } }
+## 엔딩 (episodes.json 맨 위 "endings", 지금은 비어 있음)
+##   "endings": { "엔딩id": { title, character, portrait, lines(마지막 장면 대사), bitter(아쉬운 엔딩 id), bad } }
 ##   본 엔딩은 판을 넘어 Settings.endings_seen에 남음 (타이틀 화면에 보임).
-##   "fallback_ending": "엔딩id"  엔딩 루트를 하나도 못 끝낸 채 시작할 에피소드가 다 떨어지면(is_game_over) 이 엔딩 (배드엔딩)
-##   아쉬운 엔딩: 엔딩 루트 에피소드에서 맞지 않는 약을 준 횟수가 "route_miss_limit"(기본 2)에 닿으면
-##     bitter_<루트id> 플래그가 서고, 그 루트의 엔딩에 "bitter": "엔딩id"가 있으면 그 엔딩으로 바뀜.
-##     맞지 않는 약 = 실패(failure) 반응, 또는 "miss": true가 적힌 특별 반응(손님이 안 듣는다고 하는 것).
-##     그 방문에는 <방문id>_miss 플래그가 서서, 밤·나가는 대사에서 if/if_not으로 쓸 수 있음.
-##
-## 엔딩 직전 마무리 (엔딩 루트의 마지막 방문이 있는 날 = '마지막 날')
-##   마지막 날에는 그 사람 이야기만 나오고, 다른 이야기는 그 전날까지 모두 끝나 있어야 함.
-##   - 엔딩 루트에 들어서는 에피소드(그 판의 첫 루트 에피소드)는, 그때 진행 중인 다른 이야기들이
-##     루트의 마지막 날 전에 다 끝날 수 있을 때 시작됨. 아니면 루트만 정해 두고(route_lock_, route_wait_<id>)
-##     다른 이야기가 줄어들 때까지 기다림. 루트 안의 방문은 늦추지 않음 ("내일 아버지 데리고 올게" 같은 대사 때문).
-##   - 루트에 들어선 뒤에는 마지막 날 전에 끝날 수 있는 에피소드만 새로 시작됨 (방문 사이 after_days까지 셈).
-##     밤 장면 에피소드, urgent 에피소드도 마찬가지.
-##   - 대비용 에피소드 ("reserve": true): 평소엔 절대 안 나오고, 루트에 들어선 뒤 빈자리에만 옴.
-##     한 번에 하나만. 1~2회짜리. 이것도 마지막 날 전에 끝날 수 있을 때만 시작됨.
-##   - 마지막 날엔 단골·스승님 선물도 없음. 밤 장면 엔딩(스승님의 마지막 수업)의 마지막 날은 카운터 손님이
-##     없는 날이 되는데, 그날 문을 열면 quiet_day 대신 그 방문의 "day" 대사가 나옴 (손님 없는 날로 치지 않음).
-##   - 그래도 다른 이야기가 남으면(예상보다 늦어진 경우) 마지막 방문만 그 이야기가 끝날 때까지 미룸.
+##   엔딩 없이 이야기가 다 떨어지면 scenes의 "game_end" 지문 뒤 타이틀로 돌아감.
 ##
 ## 방문 선택 항목
-##   "fixed_wait": true             위 3)에서 당기지 않음
+##   "fixed_wait": true             위 1)에서 당기지 않음
 ##   "give_decoration": "장식품id"  물약을 건넬 때 그 장식품을 공방에 놓아 줌 (손님이 만들어 준 물건).
 ##                                  recipes.json에서 "gift": true인 장식품은 장터에서 팔지 않음
 
@@ -105,7 +89,7 @@ const EPISODES_PATH := "res://data/episodes.json"
 
 # 재료/레시피
 var ingredients: Dictionary = {}  # 재료 id -> { name, color }
-var processes: Dictionary = {}    # 공정 id -> { name, tool, wait, working, done }
+var processes: Dictionary = {}    # 공정 id -> { name, wait, working, done }
 var potions: Dictionary = {}      # 물약 id -> { name, color }
 var recipes: Array = []           # [{ result: 물약 id, vessel, steps: [작업...] }]
 var starting_recipes: Array = []
@@ -114,14 +98,12 @@ var modifiers: Dictionary = {}    # 마무리 id -> { name("묽은"), step("add:
 var tool_prices: Dictionary = {}  # 사야 하는 도구 id -> 값 (없는 도구는 처음부터 있음)
 var starting_gold := 0
 var endings: Dictionary = {}     # 엔딩 id -> { title, character, lines } (episodes.json "endings")
-var route_miss_limit := 2        # 엔딩 루트에서 맞지 않는 약을 몇 번 주면 아쉬운 엔딩이 되는지
-var fallback_ending := ""        # 엔딩 루트를 하나도 못 끝내고 이야기가 다 떨어졌을 때의 엔딩 id (배드엔딩)
-var strike_limits: Dictionary = {} # 메인 인물 id -> 이상한 약을 몇 번 받으면 그 인물의 엔딩 길이 닫히는지 (episodes.json "strike_limits")
 var decorations: Dictionary = {}  # 장식품 id -> { name, price, color, side(left/right), remarks: { 인물 id: [대사...] } }
 
-# 스승님 루트 (episodes.json "master_route"): 장터에서 산 선물을 드리면 그날 밤 이야기가 한 장씩 열림
-var route_gifts: Dictionary = {}  # 선물 id -> { name, price, lines }
-var route_chapters: Array = []    # [{ id, requires, lines }] 조건이 맞는 것 중 앞에 있는 것부터
+var gifts: Dictionary = {}         # 인물 id -> { 선물 id -> { name, price, lines } } (episodes.json "gifts")
+                                   # 저녁 장터에서 하루에 하나. 스승님 것은 그날 밤, 다른 사람 것은 그 사람이 다음에 왔을 때 건넴
+var master_gifts: Dictionary = {}  # gifts["master"] (예전 이름)
+var crisis_day := 25
 
 # 에피소드 데이터
 var characters: Dictionary = {}   # 인물 id -> { name, color }
@@ -132,7 +114,7 @@ var lessons: Dictionary = {}      # 물약 id -> 가르칠 때 대사
 var scenes: Dictionary = {}       # 아침/저녁/밤/끝 공통 대사
 var tutorial: Dictionary = {}     # 새 게임 첫날 문 열기 전, 스승님의 마지막 검사 (episodes.json "tutorial")
 var side_per_day := 2             # 하루에 오는 사이드(조연) 손님 수
-var main_characters: Array = []   # 이 인물이 나오는 에피소드는 메인. 사이드 자리를 차지하지 않고 위에 얹힘
+var main_characters: Array = []   # 이 인물이 나오는 에피소드는 메인. 사이드 자리를 차지하지 않음
 var max_heavy := 2
 
 # 진행 상태
@@ -146,10 +128,14 @@ var teach_queue: Array = []       # 에피소드가 끼워 넣은, 다음에 가
 var gold := 0
 var owned: Dictionary = {}        # 장터에서 산 재료/도구 id -> true (한 번 사면 계속 씀)
 var gifts_given: Dictionary = {}  # 이미 드린 선물 id -> true
-var tonight_gift := ""            # 오늘 저녁에 산, 오늘 밤 드릴 선물 (없으면 "")
+var tonight_gift := ""            # 오늘 저녁에 산, 오늘 밤 스승님께 드릴 선물 (없으면 "")
+var pending_gifts: Dictionary = {} # 인물 id -> [산 뒤 아직 못 건넨 선물 id]
+var gift_day := 0                  # 마지막으로 선물을 산 날 (하루에 하나)
+var crisis_miss_limit := 2
+var crisis_owner := ""             # 위기를 맞은 사람 (아직 안 정했으면 "", 아무도 없으면 "none")
 var dialogue_log: Array = []      # 지나간 대화 기록 [{ day, speaker, text, thought }] (BacklogPanel이 보여 줌)
 const DIALOGUE_LOG_MAX := 400      # 이보다 많아지면 오래된 줄부터 버림 (저장 파일이 너무 커지지 않게)
-var game_ending := ""             # 엔딩 루트의 마지막 에피소드가 끝나 정해진 엔딩 id (그날 밤 뒤에 게임이 끝남)
+var game_ending := ""             # "ends_game" 에피소드가 끝나 정해진 엔딩 id (그날 밤 뒤에 게임이 끝남)
 var last_lesson_queued := false   # 방금 next_lesson()이 에피소드가 끼워 넣은 레시피였는지
 var _lesson_index := 0
 var _ignore_short_wait := false  # 빈 날 대책: 닷새 이하의 days_since 간격은 맞은 것으로 봄
@@ -177,15 +163,14 @@ func _ready() -> void:
 	scenes = data.get("scenes", {})
 	tutorial = data.get("tutorial", {})
 	endings = data.get("endings", {})
-	route_miss_limit = int(data.get("route_miss_limit", 2))
-	strike_limits = data.get("strike_limits", {})
-	fallback_ending = str(data.get("fallback_ending", ""))
 	side_per_day = int(data.get("side_per_day", 2))
 	main_characters = data.get("main_characters", [])
 	max_heavy = int(data.get("max_heavy", 2))
-	var route: Dictionary = data.get("master_route", {})
-	route_gifts = route.get("gifts", {})
-	route_chapters = route.get("chapters", [])
+	gifts = data.get("gifts", {})
+	if data.has("master_gifts") and not gifts.has("master"):
+		gifts["master"] = data["master_gifts"]
+	master_gifts = gifts.get("master", {})
+	crisis_day = int(data.get("crisis_day", 25))
 	for episode in data.get("episodes", []):
 		var id: String = episode.get("id", "")
 		episodes[id] = episode
@@ -218,7 +203,7 @@ func _validate() -> void:
 		var conds: Array = episode.get("requires", []).duplicate()
 		for visit in episode.get("visits", []):
 			conds.append_array(visit.get("requires", []))
-			if not is_night_only(id) and not potions.has(base_of(visit.get("request", ""))):
+			if not is_night_only(id) and not visit.get("night_scene", false) and not potions.has(base_of(visit.get("request", ""))):
 				push_warning("%s: 없는 물약을 주문함 (%s)" % [id, visit.get("request", "")])
 		for cond in conds:
 			if cond.has("recipe") and not teachable.has(cond["recipe"]):
@@ -291,11 +276,6 @@ func ingredient_name(id: String) -> String:
 
 func process_name(id: String) -> String:
 	return processes.get(id, {}).get("name", id)
-
-
-## 불에 올려 두고 기다리는 공정인지 (끓이기, 증류하기)
-func is_wait_process(id: String) -> bool:
-	return bool(processes.get(id, {}).get("wait", false))
 
 
 ## "calm" → "진정 물약", "calm:thin" → "묽은 진정 물약"
@@ -408,13 +388,16 @@ func reset_progress() -> void:
 	owned.clear()
 	gifts_given.clear()
 	tonight_gift = ""
+	pending_gifts.clear()
+	gift_day = 0
+	crisis_owner = ""
 	dialogue_log.clear()
 	game_ending = ""
 
 
 ## 저장용: 진행 상태 전부를 Dictionary로 (SaveSystem이 JSON으로 씀).
 ## 날짜, 골드, 배운 레시피, 산 재료·도구, 진행 중·끝낸 에피소드와 결말, 기억(플래그),
-## 스승님 수업 순서, 스승님 루트(드린 선물, 열린 장은 route_ 플래그), 지나간 대화 기록까지.
+## 스승님 수업 순서, 드린 선물, 지나간 대화 기록까지.
 func to_save() -> Dictionary:
 	return {
 		"day": day,
@@ -425,10 +408,12 @@ func to_save() -> Dictionary:
 		"finished": finished.duplicate(),
 		"started": started.keys(),
 		"teach_queue": teach_queue.duplicate(),
-		"lesson_index": _lesson_index,
 		"owned": owned.keys(),
 		"gifts_given": gifts_given.keys(),
 		"tonight_gift": tonight_gift,
+		"pending_gifts": pending_gifts.duplicate(true),
+		"gift_day": gift_day,
+		"crisis_owner": crisis_owner,
 		"dialogue_log": dialogue_log.duplicate(true),
 		"game_ending": game_ending,
 	}
@@ -457,12 +442,17 @@ func from_save(data: Dictionary) -> void:
 	for id in data.get("started", []):
 		started[str(id)] = true
 	teach_queue = Array(data.get("teach_queue", [])).duplicate()
-	_lesson_index = 0  # 배운 것은 next_lesson이 건너뜀. 저장한 뒤 가르치는 순서가 바뀌어도 빠지는 수업이 없게 처음부터 훑음
+	_lesson_index = 0  # 저장하지 않음. 배운 것은 next_lesson이 건너뜀. 저장한 뒤 가르치는 순서가 바뀌어도 빠지는 수업이 없게 처음부터 훑음
 	for id in data.get("owned", []):
 		owned[str(id)] = true
 	for id in data.get("gifts_given", []):
 		gifts_given[str(id)] = true
 	tonight_gift = str(data.get("tonight_gift", ""))
+	var pending: Dictionary = data.get("pending_gifts", {})
+	for who in pending:
+		pending_gifts[str(who)] = Array(pending[who]).map(func(g): return str(g))
+	gift_day = int(data.get("gift_day", 0))
+	crisis_owner = str(data.get("crisis_owner", ""))
 	game_ending = str(data.get("game_ending", ""))
 	for entry in data.get("dialogue_log", []):  # 예전 저장 파일엔 없음 → 빈 기록
 		if entry is Dictionary:
@@ -478,64 +468,131 @@ func log_line(speaker: String, text: String, thought: bool) -> void:
 		dialogue_log = dialogue_log.slice(dialogue_log.size() - DIALOGUE_LOG_MAX)
 
 
-## 아침마다 부름. 빈자리를 조건을 만족하는 에피소드로 랜덤하게 채움.
-## 밤 장면 에피소드는 자리를 차지하지 않으므로, 조건이 맞으면 바로 시작.
-## 끝에 손님 없는 날을 막음 (_avoid_empty_day). 같은 날 다시 불러도 결과가 같음.
+## 아침마다 부름. 모자란 사이드 자리를 채우고, 손님 없는 날을 막음. 같은 날 다시 불러도 결과가 같음.
 func fill_slots() -> void:
-	_fill_slots()
-	_avoid_empty_day()
-
-
-const PARKED_DAY := 1000000  # 단골은 빈 날에 불려 올 때까지 이 날짜에 세워 둠
-
-
-func _fill_slots() -> void:
-	_try_waiting_route()
-	for id in _eligible_episodes(known_recipes):
-		if is_night_only(id) and _fits_before_finale(id):
-			_start_episode(id)
-	_fill_side()
 	_fill_main()
+	_fill_side()
+	_avoid_empty_day()
 
 
 ## 사이드: 오늘 올 사이드 손님이 side_per_day보다 적으면, 모자란 만큼 새 이야기를 오늘 시작.
 ## 방문 사이가 모두 이틀이라, 오늘 시작한 이야기는 이틀마다 같은 자리에 옴 (홀수 날 둘, 짝수 날 둘)
 func _fill_side() -> void:
 	while _side_today() < side_per_day:
-		var pool := []
-		for id in _eligible_episodes(known_recipes):
-			if not is_main(id) and _fits_before_finale(id):
-				pool.append(id)
+		var pool := _eligible_episodes(known_recipes)
+		if pool.is_empty() and finale_day() > 0 and day + 6 >= finale_day():
+			# 끝 무렵: 4회짜리(이틀 간격, 이레)가 마지막 날 전에 못 끝나서 자리가 비면 대비용으로 채움
+			pool = _eligible_episodes(known_recipes, true)
 		if pool.is_empty():
 			return
 		var urgent := pool.filter(func(id): return bool(episodes[id].get("urgent", false)))
-		_start_episode(_weighted_pick(urgent if not urgent.is_empty() else pool))
+		_start_episode(_pick(urgent if not urgent.is_empty() else pool))
+
+
+## 메인: 날짜표대로. 일상은 start_day에 시작, 위기는 crisis_day에 한 사람 것만
+func _fill_main() -> void:
+	for id in episode_ids:
+		var episode: Dictionary = episodes[id]
+		if episode.get("main_part", "") == "daily" and not started.has(id) and int(episode.get("start_day", 0)) <= day:
+			_start_episode(id)
+	if crisis_owner == "" and day >= crisis_day and has_crisis_episodes():
+		_choose_crisis()
+
+
+func has_crisis_episodes() -> bool:
+	for id in episode_ids:
+		if episodes[id].get("main_part", "") == "crisis":
+			return true
+	return false
+
+
+func _choose_crisis() -> void:
+	var best := []
+	var best_count := -1
+	for id in episode_ids:
+		var episode: Dictionary = episodes[id]
+		if episode.get("main_part", "") != "crisis":
+			continue
+		var who: String = episode.get("owner", "")
+		if not crisis_open(who):
+			continue
+		var count := gift_count(who)
+		if count > best_count:
+			best = [id]
+			best_count = count
+		elif count == best_count:
+			best.append(id)
+	if best.is_empty():
+		crisis_owner = "none"
+		set_flag("crisis_none")
+		if endings.has("bad"):
+			game_ending = "bad"
+		return
+	var pick: String = best[randi() % best.size()]
+	crisis_owner = episodes[pick].get("owner", "")
+	set_flag("crisis_%s" % crisis_owner)
+	_start_episode(pick)
+
+
+## 그 사람의 위기로 갈 수 있는지
+func crisis_open(who: String) -> bool:
+	if main_failures(who) >= 2:
+		return false
+	if who == "master":
+		if gift_count("master") < 1:
+			return false
+		for id in episode_ids:
+			var episode: Dictionary = episodes[id]
+			if episode.get("main_part", "") == "daily" and episode.get("owner", "") != "master" and not finished.has(id):
+				return false
+	return true
+
+
+## 메인 이야기에서 그 사람 본인이 손님으로 와서 아예 맞지 않는 약(실패 반응)을 받은 횟수
+func main_failures(who: String) -> int:
+	var count := 0
+	for id in episode_ids:
+		if not is_main(id):
+			continue
+		var visits: Array = episodes[id].get("visits", [])
+		for n in visits.size():
+			if visits[n].get("character", "") == who and has_flag("%s_%d_failed" % [id, n + 1]):
+				count += 1
+	return count
+
+
+## 위기의 마지막 방문이 오는 날 (위기가 진행 중이 아니면 0). 메인은 당겨지지 않아 날짜가 정해져 있음
+func finale_day() -> int:
+	for entry in active:
+		if episodes[entry["id"]].get("main_part", "") == "crisis":
+			var days := _visit_days(entry["id"], int(entry["visit"]), int(entry["next_day"]))
+			return int(days[-1])
+	return 0
+
+
+## 오늘 시작하면 위기의 마지막 날 전에 끝나는지 (위기가 없으면 언제나 true).
+## 대비용은 방문 하나하나가 따로 끝나는 이야기라 첫 방문만 그 전이면 됨 (뒷 방문이 마지막 날에 걸리면 안 옴)
+func _ends_before_finale(id: String) -> bool:
+	var last := finale_day()
+	if last == 0:
+		return true
+	var days := _visit_days(id, 0, day)
+	if is_reserve(id):
+		return int(days[0]) < last
+	return int(days[-1]) < last
+
+
+## 위기 이야기에서 맞지 않는 약을 준 횟수 (실패 반응 + "miss" 특별 반응)
+func crisis_misses(id: String) -> int:
+	var count := 0
+	for n in episodes[id].get("visits", []).size():
+		if has_flag("%s_%d_failed" % [id, n + 1]) or has_flag("%s_%d_miss" % [id, n + 1]):
+			count += 1
+	return count
 
 
 func _side_today() -> int:
 	return today_visits().filter(func(item): return not is_main(item["entry"]["id"])).size()
-
-
-## 메인: 사이드 자리와 상관없이 얹힘. 다만 하루에 메인 손님이 둘 이상 겹치지 않게,
-## 진행 중인 메인 이야기와 오는 날이 겹치지 않을 때 시작 ("urgent"는 겹쳐도 바로 시작).
-## 사이드 이야기가 모자라 자리가 빈 날에 시작하는 메인은 하루 둘까지 겹쳐도 됨
-func _fill_main() -> void:
-	while true:
-		var urgent := []
-		var pool := []
-		for id in _eligible_episodes(known_recipes):
-			if is_night_only(id) or not is_main(id) or not _fits_before_finale(id):
-				continue
-			if bool(episodes[id].get("urgent", false)):
-				urgent.append(id)
-			elif not _main_days_clash(id):
-				pool.append(id)
-		if not urgent.is_empty():
-			_start_episode(urgent[0])
-		elif not pool.is_empty():
-			_start_episode(_weighted_pick(pool))
-		else:
-			return
 
 
 func is_main(episode_id: String) -> bool:
@@ -552,20 +609,6 @@ func _visit_days(episode_id: String, from_visit: int, first_day: int) -> Array:
 	for n in range(from_visit + 1, visits.size()):
 		days.append(int(days[-1]) + int(visits[n].get("after_days", 1)))
 	return days
-
-
-func _main_days_clash(id: String) -> bool:
-	var days := _visit_days(id, 0, day)
-	var room := 1 if _side_today() >= side_per_day else 2
-	var count := {}
-	for entry in active:
-		if not is_main(entry["id"]) or is_night_only(entry["id"]):
-			continue
-		for d in _visit_days(entry["id"], int(entry["visit"]), _earliest_day(entry)):
-			count[d] = int(count.get(d, 0)) + 1
-			if days.has(d) and count[d] >= room:
-				return true
-	return false
 
 
 ## 사이드 에피소드는 레시피를 시작할 때 다 알 필요 없이, 그 약을 주문하는 방문 날까지 배우면 됨.
@@ -616,75 +659,35 @@ func _learn_days() -> Dictionary:
 
 ## 오늘 카운터에 올 손님이 없으면 순서대로 하나를 오게 함 (맨 위 '손님 없는 날' 설명)
 func _avoid_empty_day() -> void:
-	if day == 1 or not today_visits().is_empty() or is_finale_day():
-		return  # 엔딩 마지막 날(스승님의 마지막 수업 밤)은 그 이야기만
-	# 1) 새 에피소드
-	var pool := []
-	for id in _eligible_episodes(known_recipes):
-		if not is_night_only(id) and _fits_before_finale(id):
-			pool.append(id)
-	if not pool.is_empty():
-		_start_episode(_weighted_pick(pool))
-		if not today_visits().is_empty():
-			return
-	# 2) 단골
-	if _call_filler():
+	if day == 1 or day == finale_day() or not today_visits().is_empty():
 		return
-	# 3) 기다리는 손님 당기기
+	# 1) 기다리는 손님 당기기
 	if _pull_waiting(false):
 		return
-	# 4) 앞 에피소드 뒤 며칠 기다리는 후속 에피소드를 그 기다림 없이 오늘 시작
-	#    (단골이 없어진 뒤의 빈 날 대책. 닷새 이하 간격만. 일주일 의뢰처럼 긴 간격과 엔딩 루트는 당기지 않음)
+	# 2) 앞 에피소드 뒤 며칠 기다리는 후속 에피소드를 그 기다림 없이 오늘 시작 (닷새 이하 간격만)
 	_ignore_short_wait = true
-	var early := []
-	for id in _eligible_episodes(known_recipes):
-		if not is_night_only(id) and not is_on_route(id) and _fits_before_finale(id):
-			early.append(id)
+	var early := _eligible_episodes(known_recipes)
 	_ignore_short_wait = false
 	if not early.is_empty():
-		_start_episode(_weighted_pick(early))
+		_start_episode(_pick(early))
 		if not today_visits().is_empty():
 			return
-	# 5) 그래도 없으면 대비용 에피소드 하나 (평소엔 아껴 두지만, 손님 없는 날보다는 낫게)
-	for id in _eligible_episodes(known_recipes, false, true):
-		if is_reserve(id) and _fits_before_finale(id):
-			_start_episode(id)
-			if not today_visits().is_empty():
-				return
-			break
-	# 6) 엔딩 마지막 날 전에 다 못 끝날 이야기라도 시작 (그러면 마지막 방문이 그 이야기가 끝날 때까지 미뤄짐)
-	_ignore_short_wait = true
-	var late := []
-	for id in _eligible_episodes(known_recipes):
-		if not is_night_only(id) and not is_on_route(id):
-			late.append(id)
-	_ignore_short_wait = false
-	if not late.is_empty():
-		_start_episode(_weighted_pick(late))
+	# 3) 대비용 에피소드 하나
+	var spare := _eligible_episodes(known_recipes, true)
+	if not spare.is_empty():
+		_start_episode(spare[0])
 		if not today_visits().is_empty():
 			return
-	# 7) 날짜에 기대는 방문까지
-	if _pull_waiting(true):
-		return
-	# 8) 남은 게 엔딩 루트뿐이면, 며칠 기다리지 않고 오늘 들어섬
-	_ignore_short_wait = true
-	var route_pool := []
-	for id in _eligible_episodes(known_recipes):
-		if is_on_route(id) and not is_night_only(id):
-			route_pool.append(id)
-	_ignore_short_wait = false
-	if not route_pool.is_empty():
-		_start_episode(_weighted_pick(route_pool))
+	# 4) 날짜에 기대는 방문까지
+	_pull_waiting(true)
 
 
 ## 며칠 뒤 오기로 한 손님 중 가장 먼저 올 손님을 오늘로. 당겼으면 true
 func _pull_waiting(include_fixed: bool) -> bool:
 	var best: Dictionary = {}
 	for entry in active:
-		if is_night_only(entry["id"]) or is_filler(entry["id"]) or int(entry["next_day"]) <= day:
-			continue
-		if is_finale_last_visit(entry) and _others_active():
-			continue  # 다른 이야기가 남아 있으면 당겨도 오늘 못 오므로, 그 다른 이야기를 당김
+		if is_night_only(entry["id"]) or is_main(entry["id"]) or int(entry["next_day"]) <= day:
+			continue  # 메인은 날짜표대로라 당기지 않음
 		var visit: Dictionary = episodes[entry["id"]]["visits"][entry["visit"]]
 		if visit.get("fixed_wait", false) and not include_fixed:
 			continue
@@ -698,56 +701,31 @@ func _pull_waiting(include_fixed: bool) -> bool:
 	return true
 
 
-## 단골의 다음 방문을 오늘로. 진행 중인 단골이 먼저, 없으면 조건 맞는 새 단골을 파일 순서대로. 불렀으면 true
-func _call_filler() -> bool:
-	for entry in active:
-		if is_filler(entry["id"]):
-			var visit: Dictionary = episodes[entry["id"]]["visits"][entry["visit"]]
-			if check_conditions(visit.get("requires", [])):
-				entry["next_day"] = day
-				return true
-	for id in _eligible_episodes(known_recipes, true):
-		_start_episode(id)
-		if not today_visits().is_empty():
-			return true
-		active[-1]["next_day"] = PARKED_DAY
-	return false
-
-
-func is_filler(episode_id: String) -> bool:
-	return bool(episodes.get(episode_id, {}).get("filler", false))
-
-
-## 에피소드를 시작. 그 판의 첫 엔딩 루트 에피소드면, 다른 이야기가 마지막 날 전에 끝날 수 없을 땐
-## 루트만 정해 두고 기다림 (맨 위 '엔딩 직전 마무리')
 func _start_episode(id: String) -> void:
-	var route := str(episodes[id].get("ending_route", ""))
-	if route != "" and current_ending_route() == "":
-		set_flag("route_lock_%s" % route)
-		started[id] = true
-		if _others_finish() + 1 > day + _run_days(id) - 1:
-			set_flag("route_wait_%s" % id)
-			return
-	_begin_episode(id)
-
-
-func _begin_episode(id: String) -> void:
-	flags.erase("route_wait_%s" % id)
 	active.append({ "id": id, "visit": 0, "next_day": day })
 	started[id] = true
-	var route := str(episodes[id].get("ending_route", ""))
-	if route != "":
-		set_flag("route_lock_%s" % route)
 	for flag in episodes[id].get("start_flags", []):
 		set_flag(flag)
+
+
+## 이 방문이 밤 장면인지 (에피소드 전체가 night_only이거나, 방문에 "night_scene": true)
+func _is_night_visit(entry: Dictionary) -> bool:
+	if is_night_only(entry["id"]):
+		return true
+	var visits: Array = episodes[entry["id"]].get("visits", [])
+	return int(entry["visit"]) < visits.size() and bool(visits[int(entry["visit"])].get("night_scene", false))
 
 
 func is_night_only(episode_id: String) -> bool:
 	return bool(episodes.get(episode_id, {}).get("night_only", false))
 
 
-## 지금 시작할 수 있는 에피소드 id 목록 (fillers=true면 단골만, 아니면 단골 빼고)
-func _eligible_episodes(recipes_known: Array, fillers := false, reserve_anytime := false) -> Array:
+func is_reserve(episode_id: String) -> bool:
+	return bool(episodes.get(episode_id, {}).get("reserve", false))
+
+
+## 지금 시작할 수 있는 사이드 에피소드 id 목록 (reserves=true면 대비용만, 아니면 대비용 빼고)
+func _eligible_episodes(recipes_known: Array, reserves := false) -> Array:
 	var busy_characters := []
 	var heavy_count := 0
 	for entry in active:
@@ -755,22 +733,14 @@ func _eligible_episodes(recipes_known: Array, fillers := false, reserve_anytime 
 		busy_characters.append_array(running.get("characters", []))
 		if running.get("heavy", false):
 			heavy_count += 1
-	var locked := current_ending_route()
-	var reserve_busy := false
-	for entry in active:
-		if is_reserve(entry["id"]):
-			reserve_busy = true
 	var pool := []
 	for id in episode_ids:
-		if started.has(id) or is_filler(id) != fillers:
+		if started.has(id) or is_main(id) or is_reserve(id) != reserves:
 			continue
-		if is_reserve(id) and ((locked == "" and not reserve_anytime) or reserve_busy):
-			continue  # 대비용은 엔딩 루트에 들어선 뒤에만, 한 번에 하나
 		var episode: Dictionary = episodes[id]
-		var route := str(episode.get("ending_route", ""))
-		if route != "" and locked != "" and route != locked:
-			continue  # 이 판은 이미 다른 엔딩 루트에 들어섬
-		var recipes_then := recipes_known if is_main(id) else _recipes_in_time(id, recipes_known)
+		if not _ends_before_finale(id):
+			continue
+		var recipes_then := _recipes_in_time(id, recipes_known)
 		if recipes_then.is_empty() or not check_conditions(episode.get("requires", []), recipes_then):
 			continue
 		if episode.get("heavy", false) and heavy_count >= max_heavy:
@@ -787,8 +757,6 @@ func _eligible_episodes(recipes_known: Array, fillers := false, reserve_anytime 
 ## 후속 에피소드(앞 에피소드를 끝내야 열리는 것: done / ending / days_since 조건)는
 ## 조건이 맞으면 추첨보다 먼저 뽑힘. 너무 바로 이어지지 않게 후속엔 days_since로 간격을 둠.
 func is_followup(episode_id: String) -> bool:
-	if bool(episodes.get(episode_id, {}).get("priority", false)):
-		return true  # 메인 인물의 첫 이야기도 후속처럼 먼저 뽑힘 ("priority": true)
 	return _has_prior_cond(episodes.get(episode_id, {}).get("requires", []))
 
 
@@ -801,19 +769,12 @@ func _has_prior_cond(conds: Array) -> bool:
 	return false
 
 
-func _weighted_pick(pool: Array) -> String:
+## 후속이 있으면 후속 중에서, 없으면 전체에서 랜덤
+func _pick(pool: Array) -> String:
 	var followups := pool.filter(func(id): return is_followup(id))
 	if not followups.is_empty():
 		pool = followups
-	var total := 0.0
-	for id in pool:
-		total += float(episodes[id].get("weight", 1))
-	var roll := randf() * total
-	for id in pool:
-		roll -= float(episodes[id].get("weight", 1))
-		if roll <= 0.0:
-			return id
-	return pool[-1]
+	return pool[randi() % pool.size()]
 
 
 ## 오늘 찾아오는 방문 목록 (순서는 랜덤). 방문 조건이 안 맞는 손님은 오늘 오지 않음.
@@ -824,16 +785,16 @@ func today_visits(night := false) -> Array:
 	for entry in active:
 		if int(entry["next_day"]) > day:
 			continue
-		if is_night_only(entry["id"]) != night:
+		if _is_night_visit(entry) != night:
 			continue
+		if day == finale_day() and episodes[entry["id"]].get("main_part", "") != "crisis":
+			continue  # 마지막 날엔 그 사람 이야기만
 		var episode: Dictionary = episodes[entry["id"]]
 		var visit: Dictionary = episode["visits"][entry["visit"]]
 		if not check_conditions(visit.get("requires", [])):
 			continue
 		if not is_main(entry["id"]) and not known_recipes.has(base_of(visit.get("request", ""))):
 			continue  # 아직 못 배운 약이면 배운 날에 옴
-		if is_finale_last_visit(entry) and _others_active():
-			continue  # 마지막 날은 그 사람만. 다른 이야기가 남았으면 미룸
 		result.append({
 			"entry": entry,
 			"episode": episode,
@@ -847,7 +808,6 @@ func today_visits(night := false) -> Array:
 ## 물약을 건네고 반응이 끝난 뒤 부름.
 ## ending이 정해졌으면 그 결말을 기억함(<에피소드id>_end_<결말> 플래그는 main.gd가 건넬 때 세움).
 ## 결말이 중간 방문에서 정해져도 에피소드는 남은 방문까지 이어지고, 마지막 방문 뒤 그 결말로 끝남.
-## (예: 「돌아온 리냐」는 4회에서 결말이 갈리고 5회가 이어짐)
 func complete_visit(item: Dictionary, ending: String) -> void:
 	var entry: Dictionary = item["entry"]
 	var episode: Dictionary = item["episode"]
@@ -858,9 +818,6 @@ func complete_visit(item: Dictionary, ending: String) -> void:
 	var visits: Array = episode.get("visits", [])
 	if int(entry["visit"]) >= visits.size():
 		_finish_episode(entry, ending if ending != "" else _resolve_ending(episode))
-		return
-	if is_filler(entry["id"]):
-		entry["next_day"] = PARKED_DAY  # 단골은 다음 빈 날까지 기다림
 		return
 	entry["next_day"] = day + int(visits[entry["visit"]].get("after_days", 1))
 
@@ -882,59 +839,22 @@ func _finish_episode(entry: Dictionary, ending: String) -> void:
 	finished[id] = ending
 	set_flag("%s_done" % id)
 	var visits: Array = episodes[id].get("visits", [])
-	var on_route := str(episodes[id].get("ending_route", "")) != ""
 	for n in range(visits.size()):
 		if has_flag("%s_%d_failed" % [id, n + 1]):
-			var who := str(visits[n].get("character", ""))
-			set_flag("%s_had_failure_%s" % [id, who])
-			if not on_route and strike_limits.has(who):
-				set_flag("strike_%s_%s_%d" % [who, id, n + 1])
-	for who in strike_limits:
-		var count := 0
-		for flag in flags:
-			if str(flag).begins_with("strike_%s_" % who):
-				count += 1
-		if count >= int(strike_limits[who]):
-			set_flag("closed_%s" % who)
+			set_flag("%s_had_failure_%s" % [id, visits[n].get("character", "")])
 	set_flag("%s_end_%s" % [id, ending])
 	set_flag("%s_done_day_%d" % [id, day])
 	active.erase(entry)
 	var ends: Variant = episodes[id].get("ends_game", "")
 	if typeof(ends) == TYPE_DICTIONARY:
 		ends = ends.get(ending, ends.get("*", ""))
-	var route := str(episodes[id].get("ending_route", ""))
-	if str(ends) != "" and route != "" and has_flag("bitter_%s" % route):
-		ends = endings.get(str(ends), {}).get("bitter", ends)
+	if episodes[id].get("main_part", "") == "crisis" and crisis_misses(id) >= crisis_miss_limit:
+		set_flag("%s_bitter" % id)
+		var bitter := str(endings.get(str(ends), {}).get("bitter", ""))
+		if bitter != "":
+			ends = bitter
 	if str(ends) != "" and game_ending == "":
 		game_ending = str(ends)
-
-
-## 엔딩 루트 에피소드의 방문에서 맞지 않는 약을 줬을 때 (main.gd가 부름).
-## 그 루트에서 맞지 않는 약이 route_miss_limit번 쌓이면 bitter_<루트id> 플래그 (아쉬운 엔딩)
-func note_route_miss(episode_id: String, visit_id: String) -> void:
-	var route := str(episodes.get(episode_id, {}).get("ending_route", ""))
-	if route == "":
-		return
-	set_flag("%s_miss" % visit_id)
-	var count := 0
-	for flag in flags:
-		var f := str(flag)
-		if not f.ends_with("_miss"):
-			continue
-		var visit_part := f.substr(0, f.length() - "_miss".length())
-		var cut := visit_part.rfind("_")
-		if cut > 0 and str(episodes.get(visit_part.substr(0, cut), {}).get("ending_route", "")) == route:
-			count += 1
-	if count >= route_miss_limit:
-		set_flag("bitter_%s" % route)
-
-
-## 이 판이 들어선 엔딩 루트 id (아직 없으면 "")
-func current_ending_route() -> String:
-	for flag in flags:
-		if str(flag).begins_with("route_lock_"):
-			return str(flag).substr("route_lock_".length())
-	return ""
 
 
 ## 오늘 밤 가르칠 레시피 (없으면 ""). 에피소드가 끼워 넣은 것이 먼저.
@@ -958,18 +878,14 @@ func learn_recipe(potion_id: String) -> void:
 		known_recipes.append(potion_id)
 
 
-## 진행 중인 것도 없고, 앞으로 레시피를 다 배워도 시작할 에피소드가 없으면 끝.
-## 다만 스승님 루트에 열 수 있는 장이 남아 있고 선물 살 돈이 있으면 아직 끝나지 않음
+## 엔딩이 정해졌거나, 진행 중인 것도 없고 앞으로 레시피를 다 배워도 시작할 에피소드가 없으면 끝
 func is_game_over() -> bool:
 	if game_ending != "":
 		return true
-	for entry in active:
-		if not is_filler(entry["id"]):  # 세워 둔 단골은 남아 있어도 끝
-			return false
-	if _waiting_route_entry() != "":
+	if not active.is_empty():
 		return false
-	if _route_can_continue():
-		return false
+	if crisis_owner == "" and has_crisis_episodes():
+		return false  # 메인 일상이 남았거나 아직 위기 전
 	var all_recipes := known_recipes.duplicate()
 	all_recipes.append_array(recipe_order)
 	all_recipes.append_array(teach_queue)
@@ -977,134 +893,6 @@ func is_game_over() -> bool:
 	var none_left := _eligible_episodes(all_recipes).is_empty()
 	_ignore_wait = false
 	return none_left
-
-
-# ---------------------------------------------------------------- 엔딩 직전 마무리 (맨 위 설명)
-
-func is_reserve(episode_id: String) -> bool:
-	return bool(episodes.get(episode_id, {}).get("reserve", false))
-
-
-func is_on_route(episode_id: String) -> bool:
-	return str(episodes.get(episode_id, {}).get("ending_route", "")) != ""
-
-
-## 루트만 정해 두고 시작을 기다리는 에피소드 id (없으면 "")
-func _waiting_route_entry() -> String:
-	for flag in flags:
-		if str(flag).begins_with("route_wait_"):
-			return str(flag).substr("route_wait_".length())
-	return ""
-
-
-## 아침마다: 기다리던 루트 에피소드를 시작할 수 있으면 시작. 기다리는 사이 조건이 깨졌으면 없던 일로
-func _try_waiting_route() -> void:
-	var id := _waiting_route_entry()
-	if id == "":
-		return
-	if not check_conditions(episodes[id].get("requires", [])):
-		flags.erase("route_wait_%s" % id)
-		flags.erase("route_lock_%s" % str(episodes[id].get("ending_route", "")))
-		started.erase(id)
-		return
-	if _others_finish() + 1 <= day + _run_days(id) - 1:
-		_begin_episode(id)
-
-
-## 방문 from_visit이 오늘 온다면, 마지막 방문까지 며칠 더 걸리는지 (after_days 합)
-func _span(episode_id: String, from_visit := 0) -> int:
-	var visits: Array = episodes[episode_id].get("visits", [])
-	var total := 0
-	for n in range(from_visit + 1, visits.size()):
-		total += int(visits[n].get("after_days", 1))
-	return total
-
-
-## 그 루트의 마지막 에피소드 ("ends_game"이 있는 것)
-func _finale_of(route: String) -> String:
-	if route == "":
-		return ""
-	for id in episode_ids:
-		if str(episodes[id].get("ending_route", "")) == route and str(episodes[id].get("ends_game", "")) != "":
-			return id
-	return ""
-
-
-## 루트 에피소드 id가 오늘 시작하면 마지막 날까지 며칠인지 (오늘 포함).
-## 마지막 에피소드는 앞 에피소드가 끝난 다음 날 시작한다고 봄 (urgent)
-func _run_days(id: String) -> int:
-	var finale := _finale_of(str(episodes[id].get("ending_route", "")))
-	var days := _span(id) + 1
-	if finale != "" and finale != id:
-		days += _span(finale) + 1
-	return days
-
-
-func _earliest_day(entry: Dictionary) -> int:
-	return maxi(int(entry["next_day"]), day)
-
-
-## 루트 밖의 진행 중인 이야기가 다 끝나는 가장 이른 날 (없으면 어제)
-func _others_finish() -> int:
-	var last := day - 1
-	for entry in active:
-		if is_filler(entry["id"]) or is_on_route(entry["id"]):
-			continue
-		last = maxi(last, _earliest_day(entry) + _span(entry["id"], int(entry["visit"])))
-	return last
-
-
-## 루트가 막힘없이 나아가면 마지막 날이 언제인지
-func _route_final_day() -> int:
-	var waiting := _waiting_route_entry()
-	if waiting != "":
-		return day + _run_days(waiting) - 1
-	var finale := _finale_of(current_ending_route())
-	for entry in active:
-		if entry["id"] == finale:
-			return _earliest_day(entry) + _span(finale, int(entry["visit"]))
-	for entry in active:
-		if is_on_route(entry["id"]):
-			return _earliest_day(entry) + _span(entry["id"], int(entry["visit"])) + 1 + _span(finale)
-	return day + _span(finale)
-
-
-## 지금 새로 시작해도 엔딩 마지막 날 전에 끝나는지 (루트에 안 들어섰으면 늘 true)
-func _fits_before_finale(id: String) -> bool:
-	if current_ending_route() == "" or is_on_route(id):
-		return true
-	var last_day := maxi(_route_final_day(), _others_finish() + 1)
-	return day + _span(id) <= last_day - 1
-
-
-## 이 진행 항목의 다음 방문이 엔딩 루트의 마지막 방문인지
-func is_finale_last_visit(entry: Dictionary) -> bool:
-	var finale := _finale_of(current_ending_route())
-	return finale != "" and entry["id"] == finale \
-		and int(entry["visit"]) == episodes[finale].get("visits", []).size() - 1
-
-
-func _others_active() -> bool:
-	for entry in active:
-		if not is_filler(entry["id"]) and not is_on_route(entry["id"]):
-			return true
-	return false
-
-
-## 오늘이 엔딩 마지막 날인지 (카운터든 밤 장면이든)
-func is_finale_day() -> bool:
-	for item in today_visits() + today_visits(true):
-		if is_finale_last_visit(item["entry"]):
-			return true
-	return false
-
-
-## 밤 장면 엔딩의 마지막 날, 카운터 손님 없이 문을 열었을 때 나오는 대사 (없으면 빈 배열)
-func finale_day_lines() -> Array:
-	for item in today_visits(true):
-		if is_finale_last_visit(item["entry"]):
-			return item["visit"].get("day", [])
-	return []
 
 
 # ---------------------------------------------------------------- 장터 (재료/도구는 소모되지 않음)
@@ -1163,66 +951,92 @@ func take_decoration_remark(character: String) -> Array:
 	return decorations[pick]["remarks"][character].duplicate()
 
 
-# ---------------------------------------------------------------- 스승님 루트
+# ---------------------------------------------------------------- 선물
+# 저녁 장터에서 하루에 하나. 스승님 것은 그날 밤, 다른 사람 것은 그 사람이 다음에 손님으로 왔을 때 건넴.
+# 위기가 정해지면(crisis_day) 더는 팔지 않음. 누구의 위기로 갈지는 산 선물 수로 정함.
 
-## 아직 안 본 장 중 조건이 맞는 첫 장 (없으면 빈 Dictionary)
-func next_route_chapter() -> Dictionary:
-	for chapter in route_chapters:
-		if has_flag("route_%s" % chapter.get("id", "")):
-			continue
-		if check_conditions(chapter.get("requires", [])):
-			return chapter
-	return {}
+## 선물을 살 수 있는 사람 순서 (스승님 먼저, 그다음 main_characters 순)
+func gift_people() -> Array:
+	var result := []
+	if gifts.has("master"):
+		result.append("master")
+	for who in main_characters:
+		if gifts.has(who) and not result.has(who):
+			result.append(who)
+	return result
 
 
-## 스승님 루트를 더 볼 수 있는지 (열릴 장이 있고, 아직 안 드린 선물 중 하나라도 살 돈이 있음)
-func _route_can_continue() -> bool:
-	if route_finished() or next_route_chapter().is_empty():
+## 오늘 저녁 선물을 살 수 있는지. 하루에 하나. 스승님 것은 밤 장면 에피소드가 있는 밤엔 안 됨 (그 이야기만)
+func can_buy_gift(who := "master") -> bool:
+	if game_ending != "" or crisis_owner != "" or gift_day == day:
 		return false
-	for id in route_gifts:
-		if not gifts_given.has(id) and gold >= int(route_gifts[id].get("price", 0)):
+	if who == "master":
+		return tonight_gift == "" and today_visits(true).is_empty()
+	return true
+
+
+func bought_gift_today() -> bool:
+	return gift_day == day
+
+
+func gift_bought(id: String) -> bool:
+	if gifts_given.has(id) or tonight_gift == id:
+		return true
+	for who in pending_gifts:
+		if pending_gifts[who].has(id):
 			return true
 	return false
 
 
-func route_finished() -> bool:
-	for chapter in route_chapters:
-		if not has_flag("route_%s" % chapter.get("id", "")):
-			return false
-	return true
+## 그 사람에게 산 선물 수 (아직 못 건넨 것 포함)
+func gift_count(who: String) -> int:
+	var count := 0
+	for id in gifts.get(who, {}):
+		if gift_bought(id):
+			count += 1
+	return count
 
 
-## 오늘 저녁 선물을 살 수 있는지. 하룻밤에 하나, 이야기가 열릴 수 있는 날만
-## (루트를 다 본 뒤에는 남은 선물을 언제든). 밤 장면 에피소드가 있는 밤은 그 이야기만.
-func can_buy_gift() -> bool:
-	# 엔딩 마지막 날 저녁(마지막 방문이 끝나 엔딩이 정해짐)이나 밤 장면이 있는 밤엔 선물 없음
-	if tonight_gift != "" or not today_visits(true).is_empty() or game_ending != "":
+func buy_gift(id: String, who := "master") -> bool:
+	if not can_buy_gift(who) or gift_bought(id) or not gifts.get(who, {}).has(id):
 		return false
-	return route_finished() or not next_route_chapter().is_empty()
-
-
-func buy_gift(id: String) -> bool:
-	if not can_buy_gift() or gifts_given.has(id):
-		return false
-	var price := int(route_gifts.get(id, {}).get("price", 0))
+	var price := int(gifts[who][id].get("price", 0))
 	if gold < price:
 		return false
 	gold -= price
-	tonight_gift = id
+	gift_day = day
+	if who == "master":
+		tonight_gift = id
+	else:
+		if not pending_gifts.has(who):
+			pending_gifts[who] = []
+		pending_gifts[who].append(id)
 	return true
 
 
-## 밤에 선물을 드리고, 열리는 장이 있으면 그 대사까지 돌려줌
+## 밤에 스승님께 선물을 드릴 때의 대사
 func give_tonight_gift() -> Array:
 	if tonight_gift == "":
 		return []
 	var lines: Array = scenes.get("gift_give", []).duplicate()
-	lines.append_array(route_gifts.get(tonight_gift, {}).get("lines", []))
+	lines.append_array(master_gifts.get(tonight_gift, {}).get("lines", []))
 	gifts_given[tonight_gift] = true
 	set_flag("gift_%s" % tonight_gift)
 	tonight_gift = ""
-	var chapter := next_route_chapter()
-	if not chapter.is_empty():
-		set_flag("route_%s" % chapter.get("id", ""))
-		lines.append_array(chapter.get("lines", []))
+	return lines
+
+
+func has_pending_gift(who: String) -> bool:
+	return not pending_gifts.get(who, []).is_empty()
+
+
+## 손님으로 온 그 사람에게 선물 하나를 건넬 때의 대사 (한 번 방문에 하나)
+func give_pending_gift(who: String) -> Array:
+	if not has_pending_gift(who):
+		return []
+	var id: String = pending_gifts[who].pop_front()
+	var lines: Array = scenes.get("gift_give_counter", []).duplicate()
+	lines.append_array(gifts.get(who, {}).get(id, {}).get("lines", []))
+	gifts_given[id] = true
+	set_flag("gift_%s" % id)
 	return lines

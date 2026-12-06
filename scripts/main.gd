@@ -1,5 +1,5 @@
 extends Control
-## 하루 흐름을 묶는 메인 씬. 메인 스토리 없이, 여러 에피소드가 하루에 두세 개씩 함께 흘러갑니다.
+## 하루 흐름을 묶는 메인 씬. 여러 에피소드가 하루에 두세 개씩 함께 흘러갑니다.
 ##
 ## 하루: 아침 (빈자리에 새 에피소드가 랜덤으로 시작됨, GameData.fill_slots)
 ##   → [광장 장터로]에서 재료·도구를 사거나(한 번 사면 계속 씀) [문 열기]
@@ -20,11 +20,11 @@ extends Control
 ## 작업대에서 한 일(AlchemyScreen.acted)에 맞춰 스승님 안내가 바뀜. 대사는 episodes.json "tutorial".
 ## 불러오기로 시작하면 나오지 않음. [강의 건너뛰기]로 넘길 수 있음.
 ##
-## 엔딩: 엔딩 루트의 마지막 에피소드가 끝난 날(GameData.game_ending), 밤 장면이 끝나면
+## 엔딩: "ends_game"이 적힌 에피소드가 끝난 날(GameData.game_ending), 밤 장면이 끝나면
 ## 그 엔딩의 마지막 장면(episodes.json "endings".<id>.lines)이 나오고, 엔딩 카드 뒤 타이틀로 돌아감.
-## 엔딩 루트를 못 끝낸 채 이야기가 다 떨어지면 "fallback_ending"(배드엔딩)으로 끝남.
+## 엔딩 없이 이야기가 다 떨어지면 scenes의 "game_end" 지문으로 끝남. (지금은 엔딩이 하나도 없음)
 
-enum State { OPENING, CHOOSE, MARKET, QUIET, INTRO, WAITING, TALK, REACTION, LEAVING, CLOSING, NIGHT,
+enum State { OPENING, CHOOSE, MARKET, QUIET, INTRO, WAITING, TALK, REACTION, GIFT, LEAVING, CLOSING, NIGHT,
 	TUT_INTRO, TUT_WORK, TUT_TALK, TUT_RETRY, TUT_END, ENDING }
 
 var _state := State.OPENING
@@ -39,6 +39,7 @@ var _talk_index := 0    # 이번 방문에서 나눈 잡담 수
 var _portrait: ColorRect
 var _portrait_name: Label
 var _portrait_image: TextureRect  # 그림이 있는 인물은 색 상자 대신 그림 (characters의 "portrait")
+var _portrait_who := ""  # 지금 초상화 자리에 있는 인물 id (대사의 "face"가 이 인물의 표정을 바꿈)
 var _day_label: Label
 var _gold_label: Label
 var _workshop_status: Label
@@ -65,6 +66,7 @@ var _tut_talked := false   # 끓는 동안 스승님 이야기를 이미 들었�
 func _ready() -> void:
 	_build_scene()
 	_dialogue.finished.connect(_on_dialogue_finished)
+	_dialogue.face_changed.connect(_on_face_changed)
 	_alchemy.potion_brewed.connect(_on_potion_brewed)
 	_alchemy.back_requested.connect(_go_to_counter)
 	_alchemy.acted.connect(_on_alchemy_acted)
@@ -238,6 +240,7 @@ func _start_game() -> void:
 
 ## 초상화 자리에 인물을 띄움. characters에 "portrait"(그림 경로)가 있으면 그림, 없으면 색 상자와 이름.
 func _set_portrait(who: String) -> void:
+	_portrait_who = who
 	var info: Dictionary = GameData.characters.get(who, {})
 	var path: String = info.get("portrait", "")
 	var tex: Texture2D = load(path) if path != "" and ResourceLoader.exists(path) else null
@@ -246,6 +249,20 @@ func _set_portrait(who: String) -> void:
 	_portrait_name.visible = tex == null
 	_portrait.color = Color.TRANSPARENT if tex != null else Color.from_string(info.get("color", ""), Color.GRAY)
 	_portrait_name.text = "(%s)" % GameData.character_name(who)
+
+
+## 대사의 "face"로 표정 그림을 바꿈. 그림은 asset/characters/<인물id>_<face>.png.
+## ""이나 "base", 또는 아직 없는 그림이면 기본 그림.
+func _on_face_changed(face: String) -> void:
+	if _portrait_who == "" or not _portrait_image.visible:
+		return
+	var path := ""
+	if face != "" and face != "base":
+		path = "res://asset/characters/%s_%s.png" % [_portrait_who, face]
+	if path == "" or not ResourceLoader.exists(path):
+		path = str(GameData.characters.get(_portrait_who, {}).get("portrait", ""))
+	if path != "" and ResourceLoader.exists(path):
+		_portrait_image.texture = load(path)
 
 
 # ---------------------------------------------------------------- 첫날 검사 (튜토리얼)
@@ -396,9 +413,7 @@ func _on_go_pressed() -> void:
 	_autosave()  # 아침 장터에서 산 것까지 담아 둠
 	if _today.is_empty():
 		_state = State.QUIET
-		# 스승님의 마지막 수업이 끝나는 날은 손님 없이 그 이야기만 (episodes.json 그 방문의 "day")
-		var lines := GameData.finale_day_lines()
-		_dialogue.start(lines if not lines.is_empty() else _scene_lines("quiet_day"))
+		_dialogue.start(_scene_lines("quiet_day"))
 	else:
 		_start_visit()
 
@@ -485,27 +500,34 @@ func _close_day() -> void:
 
 ## 밤: 스승님 장면. 오늘 방문마다 적힌 night 대사(스승님은 주인공이 전한 만큼만 앎),
 ## 밤 장면 에피소드가 있으면 그 대사, 그 뒤에 레시피를 하나 가르침 (에피소드가 끼워 넣은 것이 먼저, 없으면 정해진 순서).
+## 밤 대사는 여러 이야기를 이어 붙이므로, 이야기 사이마다 넣어 스승님 표정을 기본 그림으로 돌림 (글자 없는 줄)
+const FACE_RESET := { "face": "base" }
+
 func _start_night() -> void:
 	var lines: Array = _scene_lines("night_intro")
 	var told := false
 	for item in _today:
 		var night: Array = item["visit"].get("night", [])
 		if not night.is_empty():
+			lines.append(FACE_RESET)  # 이야기마다 스승님 표정은 기본 그림에서 시작
 			lines.append_array(night)
 			told = true
 	if not told:
 		lines.append_array(_scene_lines("night_quiet"))
 	# 손님 없이 밤에만 진행되는 에피소드 (예: 스승님 자신의 이야기). 낮 이야기 다음에 나옴.
 	for item in GameData.today_visits(true):
+		lines.append(FACE_RESET)
 		lines.append_array(item["visit"].get("night", []))
 		GameData.set_flag("%s_visited" % item["id"])
 		GameData.complete_visit(item, "")
-	# 저녁 장터에서 산 선물 (스승님 루트: 이야기가 한 장 열림)
+	# 저녁 장터에서 산 선물
+	lines.append(FACE_RESET)
 	lines.append_array(GameData.give_tonight_gift())
 	var teach := GameData.next_lesson()
 	if teach != "":
 		# 이야기에서 수업으로 넘어가는 짧은 장면 (매일 하는 일이라 이유는 붙이지 않음).
 		# 에피소드가 끼워 넣은 수업이면 그 에피소드의 밤 대사가 이미 이어 주므로 생략.
+		lines.append(FACE_RESET)
 		if not GameData.last_lesson_queued:
 			lines.append_array(_pick_variant("night_to_lesson"))
 		GameData.learn_recipe(teach)
@@ -555,14 +577,16 @@ func _on_dialogue_finished() -> void:
 			_state = State.WAITING
 			_go_to_counter()
 		State.REACTION:
-			# 손님이 나가고, 혼자 남아 방금 들은 이야기를 잠깐 생각함 (방문의 "leave")
-			_portrait.hide()
-			Sfx.play("door_close")
-			_state = State.LEAVING
-			var leave: Array = _current_visit().get("leave", [])
-			if leave.is_empty():
-				leave = _pick_variant("leave_default")
-			_dialogue.start(leave)
+			# 장터에서 사 둔 선물이 있으면 나가기 전에 건넴 (조용히 둘 방문 "no_gift"면 다음 방문으로 미룸)
+			var visit := _current_visit()
+			var who: String = visit.get("character", "")
+			if not visit.get("no_gift", false) and GameData.has_pending_gift(who):
+				_state = State.GIFT
+				_dialogue.start(GameData.give_pending_gift(who))
+			else:
+				_start_leaving()
+		State.GIFT:
+			_start_leaving()
 		State.LEAVING:
 			GameData.complete_visit(_today[_visit_index], _pending_ending)
 			_visit_index += 1
@@ -580,11 +604,6 @@ func _on_dialogue_finished() -> void:
 				return
 			GameData.day += 1
 			if GameData.is_game_over():
-				# 엔딩 루트가 하나도 남지 않고 이야기가 다 떨어진 판: 배드엔딩 (episodes.json "fallback_ending")
-				if GameData.fallback_ending != "" and GameData.endings.has(GameData.fallback_ending):
-					GameData.game_ending = GameData.fallback_ending
-					_start_ending()
-					return
 				_game_over = true
 				_portrait.hide()
 				Bgm.play("ending_bad")
@@ -593,9 +612,20 @@ func _on_dialogue_finished() -> void:
 				_start_day()
 
 
+## 손님이 나가고, 혼자 남아 방금 들은 이야기를 잠깐 생각함 (방문의 "leave")
+func _start_leaving() -> void:
+	_portrait.hide()
+	Sfx.play("door_close")
+	_state = State.LEAVING
+	var leave: Array = _current_visit().get("leave", [])
+	if leave.is_empty():
+		leave = _pick_variant("leave_default")
+	_dialogue.start(leave)
+
+
 # ---------------------------------------------------------------- 엔딩
 
-## 엔딩 루트가 끝난 밤 뒤: 그 엔딩의 마지막 장면
+## 엔딩이 정해진 밤 뒤: 그 엔딩의 마지막 장면
 func _start_ending() -> void:
 	_game_over = true
 	var info: Dictionary = GameData.endings.get(GameData.game_ending, {})
@@ -760,17 +790,15 @@ func _give_potion() -> void:
 		# (마무리를 해야 하는 주문에 그냥 물약을 준 경우도 여기: 예) "calm:thin" 주문에 "calm")
 		GameData.set_flag("%s_special" % visit_id)
 		var special: Dictionary = specials[special_key]
+		if special.get("miss", false):
+			GameData.set_flag("%s_miss" % visit_id)
 		reward = int(special.get("reward", 0))
 		lines.append_array(special.get("lines", []))
 		_pending_ending = special.get("ending", "")
-		if special.get("miss", false):
-			GameData.note_route_miss(_today[_visit_index]["entry"]["id"], visit_id)
 	else:
 		GameData.set_flag("%s_failed" % visit_id)
 		lines.append_array(visit.get("failure", []))
 		_pending_ending = visit.get("failure_ending", "")
-		# 엔딩 루트에선 맞지 않는 약이 쌓이면 아쉬운 엔딩 (다른 에피소드에선 아무 일 없음)
-		GameData.note_route_miss(_today[_visit_index]["entry"]["id"], visit_id)
 	if _pending_ending != "":
 		# 결말이 정해지면 그날 밤 스승님 대사에서 쓸 수 있게 바로 기억해 둠
 		GameData.set_flag("%s_end_%s" % [_today[_visit_index]["entry"]["id"], _pending_ending])

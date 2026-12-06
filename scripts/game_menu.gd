@@ -104,10 +104,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_menu()
 
 
-func is_open() -> bool:
-	return get_tree().paused
-
-
 func open_menu() -> void:
 	get_tree().paused = true
 	_menu_button.hide()
