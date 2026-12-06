@@ -1,6 +1,6 @@
 extends Control
 ## 타이틀 화면 (로비). 게임을 켜면 여기서 시작합니다.
-## [이어하기] 가장 최근 저장 / [새 게임] / [불러오기] / [설정] / [크레딧] / [종료]
+## [이어하기] 가장 최근 저장 / [새 게임] / [불러오기] / [설정] / [갤러리] 본 굿엔딩 카드 / [크레딧] / [종료]
 ## 그림은 임시 연출 (색 사각형).
 
 var _continue_button: Button
@@ -8,6 +8,7 @@ var _load_button: Button
 var _save_panel: SavePanel
 var _settings_panel: SettingsPanel
 var _credits_panel: CreditsPanel
+var _gallery_panel: GalleryPanel
 var _confirm: ConfirmationDialog
 var _buttons: VBoxContainer
 
@@ -46,34 +47,17 @@ func _ready() -> void:
 	_buttons.set_anchors_preset(PRESET_CENTER)
 	_buttons.offset_left = -150
 	_buttons.offset_right = 150
-	_buttons.offset_top = -110
-	_buttons.offset_bottom = 260
+	_buttons.offset_top = -130
+	_buttons.offset_bottom = 300
 	_buttons.add_theme_constant_override("separation", 10)
 	add_child(_buttons)
 	_continue_button = _add_button("이어하기", _on_continue)
 	_add_button("새 게임", _on_new_game)
 	_load_button = _add_button("불러오기", _on_load)
 	_add_button("설정", _on_settings)
+	_add_button("갤러리", _on_gallery)
 	_add_button("크레딧", _on_credits)
 	_add_button("종료", func(): get_tree().quit())
-
-	# 지금까지 본 엔딩 (판을 넘어 남음)
-	if not GameData.endings.is_empty():
-		var names := []
-		for id in GameData.endings:
-			if Settings.endings_seen.has(id):
-				names.append(str(GameData.endings[id].get("title", id)))
-		var seen_text := "본 엔딩 %d / %d" % [names.size(), GameData.endings.size()]
-		if not names.is_empty():
-			seen_text += "\n" + "  ·  ".join(names)
-		var seen := UiKit.label(seen_text, 16, UiKit.SOFT)
-		seen.set_anchors_preset(PRESET_CENTER_BOTTOM)
-		seen.offset_left = -500
-		seen.offset_right = 500
-		seen.offset_top = -90
-		seen.offset_bottom = -30
-		seen.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		add_child(seen)
 
 	_save_panel = SavePanel.new()
 	_save_panel.closed.connect(_refresh)
@@ -82,6 +66,8 @@ func _ready() -> void:
 	add_child(_settings_panel)
 	_credits_panel = CreditsPanel.new()
 	add_child(_credits_panel)
+	_gallery_panel = GalleryPanel.new()
+	add_child(_gallery_panel)
 
 	_confirm = ConfirmationDialog.new()
 	_confirm.title = "새 게임"
@@ -121,6 +107,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _credits_panel.visible:
 		get_viewport().set_input_as_handled()
 		_credits_panel.close_panel()
+	elif _gallery_panel.visible:
+		get_viewport().set_input_as_handled()
+		_gallery_panel.close_panel()
 
 
 func _on_continue() -> void:
@@ -146,3 +135,7 @@ func _on_settings() -> void:
 
 func _on_credits() -> void:
 	_credits_panel.open()
+
+
+func _on_gallery() -> void:
+	_gallery_panel.open()

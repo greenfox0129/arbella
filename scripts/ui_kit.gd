@@ -9,7 +9,7 @@ const SOFT := Color(1, 1, 1, 0.6)
 ## 화면 전체를 어둡게 덮는 바탕 + 가운데 패널. 패널 안의 VBoxContainer를 돌려줌.
 ## overlay는 이 바탕을 붙일 Control (클릭이 뒤로 새지 않게 막음)
 static func make_window(overlay: Control, title: String, width := 560.0) -> VBoxContainer:
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)  # 이미 트리에 붙은 overlay도 화면 전체로
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)

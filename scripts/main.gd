@@ -23,6 +23,8 @@ extends Control
 ## 엔딩: "ends_game"이 적힌 에피소드가 끝난 날(GameData.game_ending), 밤 장면이 끝나면
 ## 그 엔딩의 마지막 장면(episodes.json "endings".<id>.lines)이 나오고, 엔딩 카드 뒤 타이틀로 돌아감.
 ## 엔딩 없이 이야기가 다 떨어지면 scenes의 "game_end" 지문으로 끝남. (지금은 엔딩이 하나도 없음)
+## 엔딩 그림: 굿엔딩만 res://asset/endings/<엔딩id>.png를 엔딩 카드 안에 잘리지 않게 넣음 (대사 중엔 안 띄움, 아쉬운·배드엔딩은 그림 없음).
+## 본 엔딩은 타이틀의 [갤러리]에서 다시 볼 수 있음 (카드 모양은 ending_card.gd를 같이 씀).
 
 enum State { OPENING, CHOOSE, MARKET, QUIET, INTRO, WAITING, TALK, REACTION, GIFT, LEAVING, CLOSING, NIGHT,
 	TUT_INTRO, TUT_WORK, TUT_TALK, TUT_RETRY, TUT_END, ENDING }
@@ -536,8 +538,7 @@ func _start_night() -> void:
 			lines.append({ "speaker": "", "text": "레시피 책 끝에 %s을 적었다." % GameData.lesson_name(teach) })
 		else:
 			lines.append({ "speaker": "", "text": "레시피 책에 %s 만드는 법을 적었다." % GameData.potion_name(teach) })
-	else:
-		lines.append_array(_pick_variant("night_to_rest"))
+	# 배울 게 다 떨어진 밤엔 따로 말하지 않고 낮 이야기로 끝냄
 	var master: Dictionary = GameData.characters.get("master", {})
 	_set_portrait("master")
 	_portrait.visible = not master.is_empty()
@@ -628,6 +629,7 @@ func _start_leaving() -> void:
 ## 엔딩이 정해진 밤 뒤: 그 엔딩의 마지막 장면
 func _start_ending() -> void:
 	_game_over = true
+	_hide_hud()
 	var info: Dictionary = GameData.endings.get(GameData.game_ending, {})
 	var who := str(info.get("portrait", ""))
 	if who != "":
@@ -646,46 +648,31 @@ func _start_ending() -> void:
 
 ## 엔딩 음악: 배드 엔딩("bad": true), 아쉬운 엔딩(다른 엔딩의 "bitter"로 이어지는 것), 그 밖엔 해피엔딩
 func _ending_music(id: String) -> String:
-	var info: Dictionary = GameData.endings.get(id, {})
-	if info.get("bad", false):
-		return "ending_bad"
-	for other in GameData.endings.values():
-		if str(other.get("bitter", "")) == id:
-			return "ending_bitter"
-	return "ending_happy"
+	return "ending_" + EndingCard.kind(id)
 
 
-## 엔딩 이름과 지금까지 본 엔딩 수를 보여 주고, 타이틀로
+## 엔딩 카드(EndingCard: 화면 가득, 굿엔딩 그림, 제목, 인물)와 공방을 지킨 날수를 보여 주고, 타이틀로.
+## 카드 화면에선 Esc·L도 막음 (나가는 길은 [타이틀로])
 func _show_ending_card() -> void:
 	_portrait.hide()
+	_hide_hud()
+	_menu.lock_keys = true
 	var id := GameData.game_ending
-	var info: Dictionary = GameData.endings.get(id, {})
 	Settings.mark_ending_seen(id)
 	var overlay := Control.new()
 	add_child(overlay)
-	move_child(overlay, _menu.get_index())  # 메뉴(Esc)보다는 아래
-	var box := UiKit.make_window(overlay, "", 640)
-	var head := UiKit.label("배드 엔딩" if info.get("bad", false) else "엔딩", 20, UiKit.SOFT)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(head)
-	var title := UiKit.label(str(info.get("title", "끝")), 36, UiKit.GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-	var who := str(info.get("character", ""))
-	if who != "":
-		var sub := UiKit.label(GameData.character_name(who), 20, Color.WHITE)
-		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(sub)
-	var count := UiKit.label("%d일 동안 공방을 지켰다  ·  본 엔딩 %d / %d" % [
-		GameData.day, Settings.endings_seen.size(), GameData.endings.size()], 18, UiKit.SOFT)
-	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(count)
-	var to_title := UiKit.button("타이틀로", 280, 22)
+	move_child(overlay, _menu.get_index())  # 대화창 등 다른 화면보다 위
+	var to_title := EndingCard.build(overlay, id, GameData.day, "타이틀로")
 	to_title.pressed.connect(SaveSystem.go_to_title)
-	var row := CenterContainer.new()
-	row.add_child(to_title)
-	box.add_child(row)
 	to_title.grab_focus()
+
+
+## 엔딩 대사부터 화면 위쪽의 날수·골드·공방 상태와 [대화 기록] [메뉴] 버튼을 숨김 (키 L·Esc는 대사 동안엔 그대로)
+func _hide_hud() -> void:
+	_day_label.hide()
+	_gold_label.hide()
+	_workshop_status.hide()
+	_menu.hide_buttons = true
 
 
 func _go_to_workshop() -> void:

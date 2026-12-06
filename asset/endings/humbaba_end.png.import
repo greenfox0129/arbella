@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c01y62blyrwp1"
-path="res://.godot/imported/otto.png-2b864bea3a5c4dba4d8a7913a19ec3b2.ctex"
+uid="uid://cunuinj4wdprm"
+path="res://.godot/imported/humbaba_end.png-8908ff8074e14d2e48299953d2832014.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://asset/characters/otto.png"
-dest_files=["res://.godot/imported/otto.png-2b864bea3a5c4dba4d8a7913a19ec3b2.ctex"]
+source_file="res://asset/endings/humbaba_end.png"
+dest_files=["res://.godot/imported/humbaba_end.png-8908ff8074e14d2e48299953d2832014.ctex"]
 
 [params]
 

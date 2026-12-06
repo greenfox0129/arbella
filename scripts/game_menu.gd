@@ -4,6 +4,7 @@ extends CanvasLayer
 ## [계속하기] [대화 기록] [저장하기] [불러오기] [설정] [타이틀로]
 ## 메뉴 버튼 왼쪽의 [대화 기록] 버튼이나 L 키로는 대화 기록 창(BacklogPanel)만 바로 열림. 여는 동안 게임은 멈춤.
 ## 저장 내용과 안내 문구는 main.gd가 알려 줌 (하루 단위 저장).
+## 엔딩 대사부터는 main.gd가 hide_buttons로 위쪽 두 버튼을 숨기고, 엔딩 카드 화면에선 lock_keys로 L·Esc도 막음.
 
 var get_save_data: Callable   # → GameData.to_save() 형식
 var get_save_note: Callable   # → 저장 창 안내 문구
@@ -16,6 +17,14 @@ var _menu: Control
 var _save_panel: SavePanel
 var _settings_panel: SettingsPanel
 var _confirm: ConfirmationDialog
+var lock_keys := false  # 엔딩 카드 화면: L·Esc 안 받음
+
+## 엔딩 동안 위쪽 [대화 기록] [메뉴] 버튼을 숨김 (메뉴를 닫아도 다시 안 보임)
+var hide_buttons := false:
+	set(value):
+		hide_buttons = value
+		_menu_button.visible = not value and not _menu.visible
+		_log_button.visible = _menu_button.visible
 
 
 func _init() -> void:
@@ -80,6 +89,8 @@ func _init() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if lock_keys:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
 		get_viewport().set_input_as_handled()
 		if _backlog.visible:
@@ -116,8 +127,8 @@ func close_menu() -> void:
 	_save_panel.hide()
 	_settings_panel.hide()
 	_backlog.hide()
-	_menu_button.show()
-	_log_button.show()
+	_menu_button.visible = not hide_buttons
+	_log_button.visible = not hide_buttons
 	get_tree().paused = false
 
 

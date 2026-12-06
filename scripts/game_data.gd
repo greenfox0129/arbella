@@ -30,6 +30,7 @@ extends Node
 ##   - 위기의 마지막 방문 날(finale_day)엔 그 사람 이야기만 나옴. 사이드·대비용은 그 전날까지 끝날 수 있을 때만 시작
 ##   - 위기에서 맞지 않는 약(실패 반응, 또는 "miss": true인 특별 반응)을 crisis_miss_limit(2)번 주면
 ##     <위기id>_bitter 플래그가 서고, ends_game 엔딩에 "bitter": "엔딩id"가 있으면 그 아쉬운 엔딩으로 바뀜.
+##     엔딩 그림은 굿엔딩만 (asset/endings/<엔딩id>.png, 엔딩 카드 안과 타이틀 갤러리에서만). "bad": true이거나 다른 엔딩의 "bitter"인 엔딩은 그림 없음
 ##     "miss": true 특별 반응을 받은 방문엔 <방문id>_miss 플래그가 섬
 ##   - 사이드는 주문하는 약을 시작할 때 다 몰라도, 그 방문 날까지 배울 수 있으면 시작함
 ##
@@ -76,7 +77,7 @@ extends Node
 ##
 ## 엔딩 (episodes.json 맨 위 "endings", 지금은 비어 있음)
 ##   "endings": { "엔딩id": { title, character, portrait, lines(마지막 장면 대사), bitter(아쉬운 엔딩 id), bad } }
-##   본 엔딩은 판을 넘어 Settings.endings_seen에 남음 (타이틀 화면에 보임).
+##   본 엔딩은 판을 넘어 Settings.endings_seen에 남음 (타이틀 화면의 갤러리에서 열림).
 ##   엔딩 없이 이야기가 다 떨어지면 scenes의 "game_end" 지문 뒤 타이틀로 돌아감.
 ##
 ## 방문 선택 항목

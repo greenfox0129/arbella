@@ -20,7 +20,7 @@ const TEXT_SPEEDS := [
 var volume := { "master": 80, "music": 80, "sfx": 80 }
 var fullscreen := false
 var text_speed := 1  # TEXT_SPEEDS 번호
-var endings_seen: Array = []  # 지금까지 본 엔딩 id (판을 넘어 남음, 타이틀 화면에 보임)
+var endings_seen: Array = []  # 지금까지 본 엔딩 id (판을 넘어 남음, 타이틀 화면의 갤러리에서 열림)
 
 
 func _ready() -> void:
