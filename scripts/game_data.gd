@@ -1015,11 +1015,33 @@ func buy_gift(id: String, who := "master") -> bool:
 	return true
 
 
+## 선물을 건네는 지문. "{name_eul}"을 선물 이름과 을/를로 바꿈
+## (받는 사람이 물건 이름을 말하지 않아도 무엇을 줬는지 알 수 있게)
+func _gift_intro(scene_id: String, gift: Dictionary) -> Array:
+	var gift_name := str(gift.get("name", ""))
+	var result := []
+	for line in scenes.get(scene_id, []):
+		var copy: Dictionary = line.duplicate()
+		copy["text"] = str(copy.get("text", "")).replace("{name_eul}", gift_name + _eul(gift_name))
+		result.append(copy)
+	return result
+
+
+## 받침이 있으면 "을", 없으면 "를"
+func _eul(word: String) -> String:
+	if word.is_empty():
+		return "를"
+	var code := word.unicode_at(word.length() - 1)
+	if code >= 0xAC00 and code <= 0xD7A3 and (code - 0xAC00) % 28 != 0:
+		return "을"
+	return "를"
+
+
 ## 밤에 스승님께 선물을 드릴 때의 대사
 func give_tonight_gift() -> Array:
 	if tonight_gift == "":
 		return []
-	var lines: Array = scenes.get("gift_give", []).duplicate()
+	var lines: Array = _gift_intro("gift_give", master_gifts.get(tonight_gift, {}))
 	lines.append_array(master_gifts.get(tonight_gift, {}).get("lines", []))
 	gifts_given[tonight_gift] = true
 	set_flag("gift_%s" % tonight_gift)
@@ -1036,7 +1058,7 @@ func give_pending_gift(who: String) -> Array:
 	if not has_pending_gift(who):
 		return []
 	var id: String = pending_gifts[who].pop_front()
-	var lines: Array = scenes.get("gift_give_counter", []).duplicate()
+	var lines: Array = _gift_intro("gift_give_counter", gifts.get(who, {}).get(id, {}))
 	lines.append_array(gifts.get(who, {}).get(id, {}).get("lines", []))
 	gifts_given[id] = true
 	set_flag("gift_%s" % id)
