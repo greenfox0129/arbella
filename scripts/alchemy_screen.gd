@@ -188,7 +188,7 @@ func setup(customer_name: String, request_hint: String) -> void:
 	_busy_process = ""
 	_held = {}
 	_recipe_book.hide()
-	_say("선반에서 재료를 집어 작업대로 옮기자.")
+	_say("")
 	queue_redraw()
 
 
@@ -238,7 +238,7 @@ func finish_waiting() -> void:
 	if _busy_vessel == "":
 		return
 	_logs[_busy_vessel].append(_busy_process)
-	_say("%s 다 됐다. 다음 작업을 이어 가자." % GameData.process_name(_busy_process))
+	_say("%s 다 됐다." % GameData.process_name(_busy_process))
 	_busy_vessel = ""
 	_busy_process = ""
 	queue_redraw()
@@ -479,7 +479,7 @@ func _drop(target: String, data: Dictionary) -> void:
 		return
 	if target == "pan":
 		_pan.append({ "id": id, "roast": 0.0 })
-		_say("%s을(를) 화로 팬에 올렸다. 팬을 들고 불 위에서 흔들자." % GameData.ingredient_name(id))
+		_say("%s을(를) 화로 팬에 올렸다." % GameData.ingredient_name(id))
 		Sfx.play("drop_in")
 		return
 
@@ -524,7 +524,7 @@ func _drop(target: String, data: Dictionary) -> void:
 func _bottle(vessel: String) -> void:
 	var potion_id := GameData.brew(vessel, _logs[vessel])
 	_logs[vessel].clear()
-	_say("%s을(를) 병에 담았다. 카운터로 가져가서 건네 주자." % GameData.potion_name(potion_id))
+	_say("%s을(를) 병에 담았다." % GameData.potion_name(potion_id))
 	Sfx.play("bottle")
 	potion_brewed.emit(potion_id)
 	acted.emit("bottle", potion_id)
@@ -539,14 +539,14 @@ func _on_fire(vessel: String) -> void:
 	if not _owns(vessel):
 		return
 	if _busy_vessel != "":
-		_say("지금은 %s. 하나가 끝나야 다음을 올릴 수 있다." % _working_text(_busy_process))
+		_say("아직 %s." % _working_text(_busy_process))
 		return
 	if _logs[vessel].is_empty():
 		_say("%s이(가) 비어 있다." % VESSELS[vessel]["name"])
 		return
 	_busy_vessel = vessel
 	_busy_process = VESSELS[vessel]["process"]
-	_say("%s. 기다리는 동안 카운터에서 손님과 이야기하자." % _working_text(_busy_process))
+	_say("%s." % _working_text(_busy_process))
 	if vessel != "jar":
 		Sfx.play("fire")
 	Sfx.play({ "cauldron": "boil", "still": "distill", "jar": "drop_in" }[vessel])
@@ -1085,6 +1085,27 @@ func _recipe_text() -> String:
 			var mod: Dictionary = GameData.modifiers[mod_id]
 			text += "\n\n[마무리: %s 물약]  다 된 약에 한 번 더: %s → 병에 담기\n  %s" % [
 				mod.get("name", mod_id), GameData.action_label(mod.get("step", "")), mod.get("note", "")]
+	# 이야기 속 쪽지에서 옮겨 적은 레시피 (그 쪽지를 본 뒤부터)
+	for note_id in GameData.recipe_notes:
+		var note: Dictionary = GameData.recipe_notes[note_id]
+		if not GameData.has_flag(note.get("flag", "")):
+			continue
+		for recipe in GameData.recipes:
+			if recipe.get("result", "") != note.get("base", ""):
+				continue
+			var steps: PackedStringArray = []
+			for action in recipe.get("steps", []):
+				steps.append(GameData.action_label(action))
+			var mod_step: String = GameData.modifiers.get(note.get("modifier", ""), {}).get("step", "")
+			if mod_step != "":
+				steps.append(GameData.action_label(mod_step))
+			var vessel_info: Dictionary = VESSELS.get(recipe.get("vessel", ""), {})
+			text += "\n\n[%s]  %s에서\n  %s → 병에 담기\n  %s" % [note.get("title", note_id), vessel_info.get("name", ""),
+				" → ".join(steps), note.get("note", "")]
+			var missing := _missing_for({ "vessel": recipe.get("vessel", ""), "steps": recipe.get("steps", []) + ([mod_step] if mod_step != "" else []) })
+			if not missing.is_empty():
+				text += "\n  (장터에서 사야 함: %s)" % ", ".join(missing)
+			break
 	return text
 
 

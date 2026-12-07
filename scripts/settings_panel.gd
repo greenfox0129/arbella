@@ -55,9 +55,6 @@ func _init() -> void:
 	grid.add_child(_speed_option)
 	grid.add_child(Control.new())
 
-	var hint := UiKit.label("음량은 바로 적용됩니다.", 15, UiKit.SOFT)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(hint)
 	# Godot 에디터의 '게임' 탭 안에 끼워져 실행되면 창 모드를 바꿀 수 없어 전체 화면이 먹지 않음
 	if Engine.is_embedded_in_editor():
 		var embed_hint := UiKit.label("지금은 Godot 에디터 안에 끼워진 창이라 전체 화면이 적용되지 않습니다. "

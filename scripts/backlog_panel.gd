@@ -29,7 +29,7 @@ func _init() -> void:
 	_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_empty_label)
 
-	var hint := UiKit.label("마우스 휠로 위아래를 넘겨 봅니다.  닫기: Esc 또는 L", 15, UiKit.SOFT)
+	var hint := UiKit.label("닫기: Esc 또는 L", 15, UiKit.SOFT)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(hint)
 

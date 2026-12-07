@@ -96,6 +96,8 @@ var recipes: Array = []           # [{ result: 물약 id, vessel, steps: [작업
 var starting_recipes: Array = []
 var failed_potion_id := "murky"   # 레시피와 맞지 않을 때 나오는 결과
 var modifiers: Dictionary = {}    # 마무리 id -> { name("묽은"), step("add:spring"), taught_with(물약 id), note }
+var recipe_notes: Dictionary = {} # 이야기 속 쪽지에서 옮겨 적는 레시피 id -> { flag, title, base(물약 id), modifier(마무리 id), note }
+                                  # 대사 줄의 "set"으로 flag가 서면 레시피 책 맨 뒤에 적힘 (플래그라 저장도 따로 필요 없음)
 var tool_prices: Dictionary = {}  # 사야 하는 도구 id -> 값 (없는 도구는 처음부터 있음)
 var starting_gold := 0
 var endings: Dictionary = {}     # 엔딩 id -> { title, character, lines } (episodes.json "endings")
@@ -152,6 +154,7 @@ func _ready() -> void:
 	recipes = recipe_data.get("recipes", [])
 	failed_potion_id = recipe_data.get("failed_potion", "murky")
 	modifiers = recipe_data.get("modifiers", {})
+	recipe_notes = recipe_data.get("notes", {})
 	starting_recipes = recipe_data.get("starting_recipes", [])
 	tool_prices = recipe_data.get("tool_prices", {})
 	starting_gold = int(recipe_data.get("starting_gold", 0))

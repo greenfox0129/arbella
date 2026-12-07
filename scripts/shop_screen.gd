@@ -77,7 +77,7 @@ func _init() -> void:
 ## evening=true면 저녁 장터
 func open(evening: bool) -> void:
 	_evening = evening
-	_message.text = "한 번 산 재료와 도구는 계속 쓸 수 있다."
+	_message.text = ""
 	_rebuild()
 	show()
 
@@ -138,7 +138,7 @@ func _rebuild() -> void:
 
 func _buy(id: String, price: int, item_name: String) -> void:
 	if GameData.buy(id, price):
-		_message.text = "%s을(를) 샀다. 이제 공방에서 계속 쓸 수 있다." % item_name
+		_message.text = "%s을(를) 샀다." % item_name
 		gold_changed.emit()
 		Sfx.play("coins")
 	else:
@@ -148,7 +148,7 @@ func _buy(id: String, price: int, item_name: String) -> void:
 
 func _buy_decoration(id: String, price: int, item_name: String) -> void:
 	if GameData.buy(id, price):
-		_message.text = "%s을(를) 샀다. 카운터에 놓아 두자." % item_name
+		_message.text = "%s을(를) 샀다." % item_name
 		gold_changed.emit()
 		Sfx.play("coins")
 	else:
@@ -158,10 +158,7 @@ func _buy_decoration(id: String, price: int, item_name: String) -> void:
 
 func _buy_gift(id: String, who: String, item_name: String) -> void:
 	if GameData.buy_gift(id, who):
-		if who == "master":
-			_message.text = "%s을(를) 샀다. 오늘 밤 스승님께 드리자." % item_name
-		else:
-			_message.text = "%s을(를) 샀다. 다음에 오면 건네자." % item_name
+		_message.text = "%s을(를) 샀다." % item_name
 		gold_changed.emit()
 		Sfx.play("coins")
 	else:

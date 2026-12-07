@@ -450,6 +450,15 @@
    "note": "약효는 그대로, 맛만 순해진다. 쓴 걸 못 넘기는 사람, 아이들에게. (묽게 하면 약효가 순해지는 것과는 다름)"
   }
  },
+ "notes": {
+  "master_wrist": {
+   "flag": "note_master_wrist",
+   "title": "스승님 손목에 쓸 약",
+   "base": "pain",
+   "modifier": "sweet",
+   "note": "스승님 공책 맨 뒤의 그 아이 메모에서 옮겨 적음. 뜨겁게 말고 미지근하게. 그 뒤는 적히다 끊겼다."
+  }
+ },
  "decorations": {
   "wooden_cat": {
    "name": "나무 고양이",

@@ -818,7 +818,7 @@ func _save_data() -> Dictionary:
 func _save_note() -> String:
 	if _is_morning_clean():
 		return "%d일째 아침, 지금 상태로 저장합니다." % GameData.day
-	return "저장은 하루 단위입니다. 지금 저장하면 오늘(%d일째) 아침, 문 열기 전 상태가 기록됩니다." \
+	return "오늘(%d일째) 아침, 문 열기 전 상태로 저장됩니다." \
 		% int(_morning_snapshot.get("day", GameData.day))
 
 
