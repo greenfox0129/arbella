@@ -277,7 +277,7 @@ func _start_tutorial() -> void:
 	_held_potion = ""
 	_tut_talked = false
 	_update_labels()
-	_alchemy.setup(GameData.character_name("master"), GameData.tutorial.get("request", ""))
+	_alchemy.setup(GameData.short_name("master"), GameData.tutorial.get("request", ""))
 	_set_tut_step("book")
 	_skip_button.show()
 	_state = State.TUT_INTRO
@@ -446,7 +446,7 @@ func _start_visit() -> void:
 	_held_potion = ""
 	_talk_index = 0
 	_pending_ending = ""
-	_alchemy.setup(GameData.character_name(who), visit.get("request_hint", ""))
+	_alchemy.setup(GameData.short_name(who), visit.get("request_hint", ""))
 	_state = State.INTRO
 	_counter_buttons.hide()
 	var lines: Array = visit.get("intro", []).duplicate()

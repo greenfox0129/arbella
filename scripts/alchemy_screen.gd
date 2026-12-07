@@ -113,8 +113,9 @@ func _init() -> void:
 
 	_request_label = Label.new()
 	_request_label.position = Vector2(22, 60)  # 위 들보에는 메뉴·기록 버튼이 있어서 그 아래로
-	_request_label.size = Vector2(800, 30)
-	_request_label.clip_text = true
+	# 부탁이 길면 잘리지 않고 두 줄로 (오른쪽 도구 걸이 앞까지만)
+	_request_label.custom_minimum_size = Vector2(820, 0)
+	_request_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_request_label.add_theme_font_size_override("font_size", 19)
 	_request_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_request_label.add_theme_constant_override("outline_size", 5)
@@ -178,6 +179,7 @@ func _process(delta: float) -> void:
 func setup(customer_name: String, request_hint: String) -> void:
 	_recipe_label.text = _recipe_text()
 	_request_label.text = ("%s의 부탁: %s" % [customer_name, request_hint]) if customer_name != "" else ""
+	_place_hint_panel.call_deferred()
 	_mortar.clear()
 	_pan.clear()
 	for vessel in _logs:
@@ -195,6 +197,14 @@ func set_hint(text: String) -> void:
 	_hint_label.text = ("스승님: " + text) if text != "" else ""
 	_hint_panel.visible = text != ""
 	_hint_panel.reset_size.call_deferred()  # 글 길이에 맞게 다시 줄임
+	_place_hint_panel.call_deferred()
+
+
+## 스승님 안내는 부탁 글 바로 아래에 (부탁이 두 줄이면 그만큼 내려감)
+func _place_hint_panel() -> void:
+	_request_label.reset_size()
+	var bottom := _request_label.position.y + (_request_label.size.y if _request_label.text != "" else 0.0)
+	_hint_panel.position.y = maxf(90.0, bottom + 4.0)
 
 
 ## 카운터에서 보여 줄 짧은 공방 상태 (할 일이 없으면 "")

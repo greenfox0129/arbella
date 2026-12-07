@@ -297,6 +297,14 @@ func character_name(id: String) -> String:
 	return characters.get(id, {}).get("name", id)
 
 
+## 직함을 뗀 이름 ("고양이 수인 모험가 리냐" → "리냐"). "훔바바의 아버지"처럼 이름이 따로 없으면 그대로
+func short_name(id: String) -> String:
+	var full := character_name(id)
+	if full.contains("의 "):
+		return full
+	return full.get_slice(" ", full.get_slice_count(" ") - 1)
+
+
 # ---------------------------------------------------------------- 기억
 
 func set_flag(flag: String) -> void:
