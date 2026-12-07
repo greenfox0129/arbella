@@ -3,7 +3,7 @@ extends Control
 ## 광장 장터. 아침(문 열기 전)과 저녁(문 닫은 뒤)에 플레이어가 직접 들릅니다.
 ##   - 재료와 도구: 한 번 사면 계속 씀 (소모되지 않음). 산 것만 작업대 선반/도구 걸이에 나옴
 ##   - 잡화점 장식품: 쓸모는 없음. 산 것은 카운터에 놓이고, 손님이 가끔 알아봄
-##   - 선물 (저녁에만): 하루에 하나. 스승님 것은 그날 밤, 다른 사람 것은 그 사람이 다음에 왔을 때 건넴.
+##   - 선물 (아침·저녁 모두): 하루에 하나. 스승님 것은 그날 밤, 다른 사람 것은 그 사람이 다음에 왔을 때 건넴 (아침에 사면 그날 오는 손님에게도).
 ##     위기가 정해지면(25일) 더는 팔지 않음
 ## 값은 data/recipes.json(재료 price, tool_prices, decorations)과 data/episodes.json(gifts)에 있습니다.
 
@@ -74,7 +74,7 @@ func _init() -> void:
 	hide()
 
 
-## evening=true면 저녁 장터 (스승님 선물 칸이 열림)
+## evening=true면 저녁 장터
 func open(evening: bool) -> void:
 	_evening = evening
 	_message.text = "한 번 산 재료와 도구는 계속 쓸 수 있다."
@@ -112,7 +112,7 @@ func _rebuild() -> void:
 			_list.add_child(_row(deco_name, price, GameData.owned.has(id), "놓아 둠",
 				func(): _buy_decoration(id, price, deco_name)))
 
-	if not _evening or GameData.crisis_owner != "" or GameData.gift_people().is_empty():
+	if GameData.crisis_owner != "" or GameData.gift_people().is_empty():
 		return
 	if GameData.bought_gift_today():
 		_list.add_child(_header("선물"))
