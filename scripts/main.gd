@@ -469,6 +469,7 @@ func _start_visit() -> void:
 		return
 	var visit := _current_visit()
 	var who: String = visit.get("character", "")
+	GameData.meet(who)
 	_set_portrait(who)
 	_portrait.show()
 	Sfx.play("door_open")

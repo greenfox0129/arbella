@@ -134,6 +134,7 @@ var gifts_given: Dictionary = {}  # 이미 드린 선물 id -> true
 var tonight_gift := ""            # 오늘 저녁에 산, 오늘 밤 스승님께 드릴 선물 (없으면 "")
 var pending_gifts: Dictionary = {} # 인물 id -> [산 뒤 아직 못 건넨 선물 id]
 var gift_day := 0                  # 마지막으로 선물을 산 날 (하루에 하나)
+var met: Dictionary = {}           # 손님으로 한 번이라도 만난 인물 id -> true (선물은 만난 사람 것만 팖. 스승님은 처음부터 만난 사이)
 var crisis_miss_limit := 2
 var crisis_owner := ""             # 위기를 맞은 사람 (아직 안 정했으면 "", 아무도 없으면 "none")
 var dialogue_log: Array = []      # 지나간 대화 기록 [{ day, speaker, text, thought }] (BacklogPanel이 보여 줌)
@@ -402,6 +403,7 @@ func reset_progress() -> void:
 	tonight_gift = ""
 	pending_gifts.clear()
 	gift_day = 0
+	met.clear()
 	crisis_owner = ""
 	dialogue_log.clear()
 	game_ending = ""
@@ -425,6 +427,7 @@ func to_save() -> Dictionary:
 		"tonight_gift": tonight_gift,
 		"pending_gifts": pending_gifts.duplicate(true),
 		"gift_day": gift_day,
+		"met": met.keys(),
 		"crisis_owner": crisis_owner,
 		"dialogue_log": dialogue_log.duplicate(true),
 		"game_ending": game_ending,
@@ -464,6 +467,11 @@ func from_save(data: Dictionary) -> void:
 	for who in pending:
 		pending_gifts[str(who)] = Array(pending[who]).map(func(g): return str(g))
 	gift_day = int(data.get("gift_day", 0))
+	if data.has("met"):
+		for who in data["met"]:
+			met[str(who)] = true
+	else:
+		_guess_met()  # 예전 저장 파일: 다녀간 방문과 이미 산 선물로 짐작
 	crisis_owner = str(data.get("crisis_owner", ""))
 	game_ending = str(data.get("game_ending", ""))
 	for entry in data.get("dialogue_log", []):  # 예전 저장 파일엔 없음 → 빈 기록
@@ -967,20 +975,45 @@ func take_decoration_remark(character: String) -> Array:
 # 저녁 장터에서 하루에 하나. 스승님 것은 그날 밤, 다른 사람 것은 그 사람이 다음에 손님으로 왔을 때 건넴.
 # 위기가 정해지면(crisis_day) 더는 팔지 않음. 누구의 위기로 갈지는 산 선물 수로 정함.
 
-## 선물을 살 수 있는 사람 순서 (스승님 먼저, 그다음 main_characters 순)
+## 선물을 살 수 있는 사람 순서 (스승님 먼저, 그다음 main_characters 순).
+## 아직 한 번도 만나지 않은 사람 것은 장터에 나오지 않음
 func gift_people() -> Array:
 	var result := []
 	if gifts.has("master"):
 		result.append("master")
 	for who in main_characters:
-		if gifts.has(who) and not result.has(who):
+		if gifts.has(who) and not result.has(who) and has_met(who):
 			result.append(who)
 	return result
 
 
+## 그 사람을 손님으로 한 번이라도 만났는지. 스승님은 처음부터 함께 있으니 늘 true
+func has_met(who: String) -> bool:
+	return who == "master" or met.has(who)
+
+
+## 손님이 문을 열고 들어올 때 부름
+func meet(who: String) -> void:
+	if who != "":
+		met[who] = true
+
+
+## 예전 저장 파일엔 met이 없음: 다녀간 방문(<에피소드>_<n>_visited, 끝낸 에피소드)과 이미 산 선물로 채움
+func _guess_met() -> void:
+	for id in episodes:
+		var visits: Array = episodes[id].get("visits", [])
+		for n in visits.size():
+			if finished.has(id) or has_flag("%s_%d_visited" % [id, n + 1]):
+				meet(str(visits[n].get("character", "")))
+	for who in gifts:
+		for id in gifts[who]:
+			if gift_bought(id):
+				meet(str(who))
+
+
 ## 오늘 저녁 선물을 살 수 있는지. 하루에 하나. 스승님 것은 밤 장면 에피소드가 있는 밤엔 안 됨 (그 이야기만)
 func can_buy_gift(who := "master") -> bool:
-	if game_ending != "" or crisis_owner != "" or gift_day == day:
+	if game_ending != "" or crisis_owner != "" or gift_day == day or not has_met(who):
 		return false
 	if who == "master":
 		return tonight_gift == "" and today_visits(true).is_empty()
