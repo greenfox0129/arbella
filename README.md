@@ -26,7 +26,7 @@ godot --headless --export-release "Windows Desktop" build/windows/Arbella.exe
 ### 그림
 초록여우 (캐릭터 그림·엔딩 그림, NovelAI로 생성)
 
-Claude (연금 작업대 그림)
+Claude (연금 작업대 그림. 카운터·공방 배경, 작업대의 재료·도구·레시피 책 그림은 NovelAI로 생성)
 
 ### 배경음악
 

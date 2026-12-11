@@ -26,6 +26,13 @@ signal back_requested                    ## [카운터로] 버튼을 눌렀을 �
 signal acted(kind: String, detail: String)
 
 const ART := "res://asset/workshop/"
+const WALL_ART := "res://asset/backgrounds/workshop_wall.png"  # NAI 벽 그림 (없으면 bench_bg 그대로)
+const WALL_TINT := Color(0.72, 0.68, 0.64)  # 벽을 조금 어둡게 해서 도구·재료가 잘 보이게
+## NAI로 그린 물건 그림 (같은 이름 PNG가 있으면 SVG 대신 씀, 없으면 예전 SVG)
+const NAI_ART := "res://asset/workshop/nai/"
+const NAI_TOOLS := ["mortar", "pestle", "spatula", "cloth", "flask", "book", "bucket", "basin", "brazier", "pan"]
+## 비율을 지키며 자리 안에 맞출 때 아래쪽에 붙이는 것 (작업대 위에 놓인 것)
+const SIT_ON_BENCH := ["mortar", "bucket", "basin", "brazier"]
 const MORTAR_MAX := 3
 const PAN_MAX := 3
 const VESSEL_MAX := 8
@@ -98,6 +105,7 @@ var _shake_from := 0.0
 var _time := 0.0
 
 var _tex := {}               # 그림 이름 → Texture2D
+var _fit := {}               # NAI 그림 이름 → true (비율을 지켜 자리 안에 맞춰 그림)
 var _font: Font
 var _request_label: Label
 var _hint_panel: PanelContainer
@@ -159,13 +167,23 @@ func _init() -> void:
 
 func _ready() -> void:
 	_font = get_theme_default_font()
-	for file in ["bench_bg", "mortar", "pestle", "cauldron", "still", "jar", "jar_lid", "brazier", "pan",
+	for file in ["bench_bg", "bench_fg", "mortar", "pestle", "cauldron", "still", "jar", "jar_lid", "brazier", "pan",
 			"spatula", "cloth", "flask", "flask_liquid", "burner", "basin", "book", "bucket", "fire", "crushed", "powder"]:
 		_tex[file] = load(ART + file + ".svg")
+	if ResourceLoader.exists(WALL_ART):
+		_tex["wall"] = load(WALL_ART)
 	for id in GameData.ingredients:
 		var path: String = ART + "ing_" + id + ".svg"
 		if ResourceLoader.exists(path):
 			_tex["ing_" + id] = load(path)
+	var nai_names: Array = NAI_TOOLS.duplicate()
+	for id in GameData.ingredients:
+		nai_names.append("ing_" + id)
+	for tex_name in nai_names:
+		var png: String = NAI_ART + tex_name + ".png"
+		if ResourceLoader.exists(png):
+			_tex[tex_name] = load(png)
+			_fit[tex_name] = true
 
 
 func _process(delta: float) -> void:
@@ -694,7 +712,11 @@ func _hover_text() -> String:
 # ---------- 그리기 ----------
 
 func _draw() -> void:
-	_draw_tex("bench_bg", Rect2(0, 0, 1280, 720))
+	if _tex.has("wall"):
+		_draw_tex("wall", Rect2(0, 0, 1280, 720), WALL_TINT)
+		_draw_tex("bench_fg", Rect2(0, 0, 1280, 720))
+	else:
+		_draw_tex("bench_bg", Rect2(0, 0, 1280, 720))
 	_draw_shelf()
 	_draw_rack()
 	_draw_mortar()
@@ -713,7 +735,15 @@ func _draw() -> void:
 
 func _draw_tex(tex_name: String, rect: Rect2, tint := Color.WHITE) -> void:
 	var tex: Texture2D = _tex.get(tex_name)
-	if tex:
+	if tex and _fit.has(tex_name):
+		# NAI 그림은 비율이 달라서 자리(rect) 안에 비율을 지켜 맞춤. 클릭 판정은 rect 그대로
+		var s := minf(rect.size.x / tex.get_width(), rect.size.y / tex.get_height())
+		var size := Vector2(tex.get_width(), tex.get_height()) * s
+		var pos := rect.position + (rect.size - size) / 2.0
+		if tex_name in SIT_ON_BENCH:
+			pos.y = rect.end.y - size.y
+		draw_texture_rect(tex, Rect2(pos, size), false, tint)
+	elif tex:
 		draw_texture_rect(tex, rect, false, tint)
 	else:
 		draw_rect(rect, tint * Color(0.6, 0.5, 0.4), true)  # 그림이 없으면 네모

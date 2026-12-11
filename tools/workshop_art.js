@@ -20,6 +20,8 @@ function svg(name, w, h, body) {
   b += `<circle cx="140" cy="260" r="6" fill="#3f2e23"/><circle cx="610" cy="90" r="5" fill="#3f2e23"/><circle cx="1010" cy="380" r="6" fill="#3f2e23"/>`;
   // 위 들보
   b += `<rect x="-5" y="-5" width="1290" height="62" fill="#34261d" ${st()}/>`;
+  const wall = b;  // 여기까지 벽(나무 판자·들보). NAI 벽 그림을 쓸 때는 빼고 그림
+  b = '';
   // 선반 두 줄
   for (const y of [200, 345]) {
     b += `<rect x="18" y="${y}" width="800" height="16" rx="3" fill="#9a6b45" ${st()}/>`;
@@ -40,7 +42,8 @@ function svg(name, w, h, body) {
   // 장작
   b += `<rect x="525" y="672" width="110" height="18" rx="9" fill="#8a5a36" ${st(3)}/>`;
   b += `<rect x="540" y="656" width="80" height="16" rx="8" fill="#9b6a42" ${st(3)}/>`;
-  svg('bench_bg', 1280, 720, b);
+  svg('bench_bg', 1280, 720, wall + b);
+  svg('bench_fg', 1280, 720, b);  // 벽 없이 선반·걸이·작업대·화덕만 (asset/backgrounds/workshop_wall.png 위에 얹음)
 }
 
 // ---------------- 도구·그릇 ----------------

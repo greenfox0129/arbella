@@ -49,6 +49,9 @@ var _decor_left: HBoxContainer   # 산 장식품을 놓는 자리 (초상화 양
 var _decor_right: HBoxContainer
 var _remark_day := 0             # 오늘 이미 장식품 한마디가 나왔으면 그날 번호
 
+const COUNTER_ART := "res://asset/backgrounds/counter.png"
+const COUNTER_FRONT_ART := "res://asset/backgrounds/counter_front.png"  # counter.png의 y 529 아래, 카운터 윗선 위는 투명
+const COUNTER_FRONT_Y := 529
 const DECO_REMARK_CHANCE := 0.35  # 손님이 장식품을 알아볼 확률 (하루 한 번까지)
 var _counter_buttons: HBoxContainer
 var _workshop_button: Button
@@ -87,33 +90,47 @@ func _process(_delta: float) -> void:
 
 
 func _build_scene() -> void:
-	# 공방 카운터 배경 (임시)
-	var wall := ColorRect.new()
-	wall.color = Color("#3d2e22")
-	wall.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(wall)
-	var counter := ColorRect.new()
-	counter.color = Color("#5a3f2a")
-	counter.set_anchors_preset(PRESET_BOTTOM_WIDE)
-	counter.offset_top = -260
-	add_child(counter)
+	# 공방 카운터 배경 (NAI 그림. 없으면 단색 벽과 카운터)
+	var has_art := ResourceLoader.exists(COUNTER_ART)
+	if has_art:
+		var bg := TextureRect.new()
+		bg.texture = load(COUNTER_ART)
+		bg.set_anchors_preset(PRESET_FULL_RECT)
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg)
+	else:
+		var wall := ColorRect.new()
+		wall.color = Color("#3d2e22")
+		wall.set_anchors_preset(PRESET_FULL_RECT)
+		add_child(wall)
+		var counter := ColorRect.new()
+		counter.color = Color("#5a3f2a")
+		counter.set_anchors_preset(PRESET_BOTTOM_WIDE)
+		counter.offset_top = -260
+		add_child(counter)
 
 	# 장식품 자리 (임시: 물건 색의 작은 사각형 + 이름)
 	_decor_left = HBoxContainer.new()
 	_decor_left.set_anchors_preset(PRESET_BOTTOM_LEFT)
-	_decor_left.offset_left = 40
-	_decor_left.offset_right = 40
-	_decor_left.offset_top = -350
-	_decor_left.offset_bottom = -262
+	# 그림이 있으면 장식품은 뒤쪽 찬장 위에 (왼쪽 찬장과 오른쪽 창턱. 윗면 y 410쯤)
+	var deco_x := 80 if has_art else 40
+	var deco_bottom := -310 if has_art else -262
+	_decor_left.offset_left = deco_x
+	_decor_left.offset_right = deco_x
+	_decor_left.offset_top = deco_bottom - 88
+	_decor_left.offset_bottom = deco_bottom
 	_decor_left.grow_vertical = GROW_DIRECTION_BEGIN
 	_decor_left.add_theme_constant_override("separation", 12)
 	add_child(_decor_left)
 	_decor_right = HBoxContainer.new()
 	_decor_right.set_anchors_preset(PRESET_BOTTOM_RIGHT)
-	_decor_right.offset_left = -40
-	_decor_right.offset_right = -40
-	_decor_right.offset_top = -350
-	_decor_right.offset_bottom = -262
+	var deco_rx := -40
+	_decor_right.offset_left = deco_rx
+	_decor_right.offset_right = deco_rx
+	_decor_right.offset_top = deco_bottom - 88
+	_decor_right.offset_bottom = deco_bottom
 	_decor_right.grow_horizontal = GROW_DIRECTION_BEGIN
 	_decor_right.grow_vertical = GROW_DIRECTION_BEGIN
 	_decor_right.alignment = BoxContainer.ALIGNMENT_END
@@ -123,10 +140,16 @@ func _build_scene() -> void:
 	# 손님 초상화 자리 (임시: 인물 색의 사각형)
 	_portrait = ColorRect.new()
 	_portrait.set_anchors_preset(PRESET_CENTER_TOP)
-	_portrait.offset_left = -140
-	_portrait.offset_right = 140
-	_portrait.offset_top = 60
-	_portrait.offset_bottom = 460
+	if has_art:  # 카운터 뒤에 선 것처럼: 그림 아래 끝은 카운터 앞판(counter_front) 밑으로 숨김
+		_portrait.offset_left = -150
+		_portrait.offset_right = 150
+		_portrait.offset_top = 145
+		_portrait.offset_bottom = 575
+	else:
+		_portrait.offset_left = -140
+		_portrait.offset_right = 140
+		_portrait.offset_top = 60
+		_portrait.offset_bottom = 460
 	add_child(_portrait)
 	_portrait_name = Label.new()
 	_portrait_name.set_anchors_preset(PRESET_FULL_RECT)
@@ -141,6 +164,13 @@ func _build_scene() -> void:
 	_portrait_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_portrait.add_child(_portrait_image)
 	_portrait.hide()
+	# 카운터 앞판: 배경에서 카운터 윗선 아래만 오려 낸 그림을 인물 위에 덮어서, 인물 아래 끝이 카운터에 가려지게
+	if has_art and ResourceLoader.exists(COUNTER_FRONT_ART):
+		var front := TextureRect.new()
+		front.texture = load(COUNTER_FRONT_ART)
+		front.position = Vector2(0, COUNTER_FRONT_Y)
+		front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(front)
 
 	_day_label = Label.new()
 	_day_label.position = Vector2(24, 16)
